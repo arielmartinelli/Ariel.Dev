@@ -12,7 +12,11 @@ import {
     LIMITS,
 } from "./security.js";
 import { pantallaViva, activarVistasVivas } from "./vista-viva.js";
-import { montarPanelDemo } from "./panel-demo.js";
+// Hero: comparativa «Sin página web vs Con página web». El panel de
+// estadísticas anterior sigue en ./panel-demo.js; para volver a él, importar
+// montarPanelDemo y llamarlo en lugar de montarComparativa.
+import { montarComparativa } from "./comparativa.js";
+import { initFx } from "./fx.js";
 
 /**
  * Carga html2pdf (885 KB) bajo demanda, una sola vez.
@@ -273,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     .join("");
                 const demoLinkHTML = safeDemoUrl && safeDemoUrl !== '#' ? `
                     <a href="${escapeHtml(safeDemoUrl)}" target="_blank" rel="noopener noreferrer" class="stack-card-link">
-                        Visitar demo
+                        Visitar página
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                 ` : '';
@@ -524,7 +528,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    contactForm.addEventListener("submit", async (e) => {
+    // El formulario se sacó de la home (contacto v2: solo WhatsApp, correo e
+    // Instagram). El `?.` evita que, sin formulario, esta línea tire un error
+    // y frene todo lo que viene después en este archivo.
+    contactForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const name = sanitizeText(contactName.value, LIMITS.NAME);
@@ -629,13 +636,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            /* Resumen arriba de la cinta: promedio y cantidad, sacado de las
+               mismas reseñas que ya se cargaron (sin otro pedido a la base). */
+            const resumen = document.getElementById("resenas-resumen");
+            if (resumen) {
+                const notas = resenas.map((r) => Number(r.rating) || 5);
+                const prom = notas.reduce((a, b) => a + b, 0) / notas.length;
+                resumen.innerHTML = `
+                    <span class="resenas-resumen-nota">${prom.toFixed(1).replace(".", ",")}</span>
+                    <span class="resenas-resumen-estrellas" aria-hidden="true">${pintarEstrellas(Math.round(prom))}</span>
+                    <span class="resenas-resumen-cant">${notas.length} ${notas.length === 1 ? "reseña" : "reseñas"} de clientes</span>`;
+                resumen.setAttribute("aria-label", `Promedio ${prom.toFixed(1)} de 5 en ${notas.length} reseñas`);
+                resumen.hidden = false;
+            }
+
             cont.innerHTML = resenas.map((r, idx) => {
                 const commentText = (r.comment || "").trim();
                 const esLargo = commentText.length > 95;
+                // Inicial para el avatar. Se escapa igual que el resto: viene de la base.
+                const inicial = escapeHtml(((r.client_name || "?").trim().charAt(0) || "?").toUpperCase());
 
                 return `
                     <div class="resena-card-item" role="listitem">
                         <div class="resena-card-inner glass">
+                            <span class="resena-comilla" aria-hidden="true">&ldquo;</span>
                             <div class="resena-top-box">
                                 <div class="resena-stars" aria-label="${r.rating || 5} de 5 estrellas">
                                     ${pintarEstrellas(r.rating || 5)}
@@ -651,6 +675,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             </div>
 
                             <div class="resena-author-box">
+                                <span class="resena-avatar" aria-hidden="true">${inicial}</span>
                                 <div class="resena-author-info">
                                     <strong class="resena-author-name">${escapeHtml(r.client_name)}</strong>
                                     <span class="resena-author-project">${r.project_name ? escapeHtml(r.project_name) : 'Cliente Satisfecho'}</span>
@@ -873,10 +898,13 @@ document.addEventListener("DOMContentLoaded", () => {
         initScrollEffects();
         initMagnetEffect();
         initCodeTypingEffect();
-        montarPanelDemo(document.getElementById("panel-demo"));
+        montarComparativa(document.getElementById("panel-demo"));
         init3DTilt();
         initStackingProjectsScroll();
         renderizarResenasPublicas();
+        // Rediseño v2: orbe 3D, cursor, barra de pestañas del celular, etc.
+        // Todo decorativo y aislado: si falla, no frena el resto (ver fx.js).
+        initFx();
 
         /* La pantalla de carga YA NO ESPERA a que lleguen los proyectos.
            Esperarlos era el error de fondo: la sección de portfolio tiene su
@@ -1095,11 +1123,29 @@ document.addEventListener("DOMContentLoaded", () => {
         let cachedCards = container.querySelectorAll('.sticky-stack-card, .stage-card');
         let ticking = false;
 
+        /* Dónde se frena cada tarjeta. Antes era fijo (160px + 35px por
+           tarjeta): la quinta quedaba 140px más abajo que la primera y
+           parecía que «no subía del todo». Ahora el encabezado de la sección
+           (Mis trabajos · Explora mis creaciones · Ver todos) queda clavado
+           arriba (position: sticky en v2.css) y las tarjetas se frenan justo
+           debajo, con un escalón chico para que se note el mazo. */
+        const medidasApilado = () => {
+            const header = document.querySelector('.header');
+            const titulo = document.querySelector('.portfolio-header');
+            // Dónde se frena el título (su `top` de sticky en v2.css) + lo que
+            // mide: ahí abajo arranca el mazo.
+            const topeTitulo = titulo ? parseFloat(getComputedStyle(titulo).top) : NaN;
+            const alto = (Number.isFinite(topeTitulo)
+                            ? topeTitulo
+                            : (header ? header.getBoundingClientRect().height : 72))
+                       + (titulo ? titulo.getBoundingClientRect().height : 90);
+            return { startTop: Math.round(alto + 16), stepOffset: 16 };
+        };
+
         const updateCardTops = () => {
             if (cachedCards.length === 0) return;
             const isMobile = window.innerWidth < 768;
-            const stepOffset = isMobile ? 24 : 35;
-            const startTop = isMobile ? 80 : 160;
+            const { startTop, stepOffset } = medidasApilado();
 
             for (let i = 0; i < cachedCards.length; i++) {
                 if (isMobile) {
@@ -1133,8 +1179,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const totalCards = cachedCards.length;
-            const stepOffset = 35;
-            const startTop = 160;
+            const { startTop, stepOffset } = medidasApilado();
             const overlapThreshold = 220;
             const isLightTheme = document.body.classList.contains('light-theme');
 

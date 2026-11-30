@@ -142,11 +142,31 @@ export function activarVistasVivas(raiz = document) {
   }
 }
 
+/**
+ * Tamaño "lógico" de la pantalla que se le muestra al sitio de adentro.
+ * Normalmente 1280×820 (escritorio). En el modo «En el celular» del
+ * portfolio (js/fx.js, data-modo="celu"), y solo en pantallas de teléfono,
+ * es 390×844: el sitio cree que está en un iPhone y muestra su versión
+ * mobile, que es lo que tiene sentido adentro del marco de teléfono.
+ */
+function tamanoLogico(caja) {
+  const celu = caja.closest('[data-modo="celu"]')
+    && window.matchMedia("(max-width: 768px)").matches;
+  return celu ? { w: 390, h: 844 } : { w: ANCHO_LOGICO, h: ALTO_LOGICO };
+}
+
 function escalar(caja) {
   const ancho = caja.clientWidth;
   if (!ancho) return;
-  const escala = ancho / ANCHO_LOGICO;
-  caja.style.setProperty("--viva-escala", escala);
+  const { w, h } = tamanoLogico(caja);
+  caja.style.setProperty("--viva-escala", ancho / w);
+  // Si el marco ya existe y cambió el modo, se ajusta sin recargarlo: el
+  // sitio de adentro reacomoda su diseño solo, como al girar un teléfono.
+  const marco = caja.querySelector(".vista-viva-lienzo iframe");
+  if (marco && marco.width != w) {
+    marco.width = w; marco.height = h;
+    marco.style.width = `${w}px`; marco.style.height = `${h}px`;
+  }
 }
 
 /* Lo que contestó /api/marco-permite para cada sitio, mientras dure la
@@ -166,7 +186,52 @@ function consultarPermiso(url) {
   return pedido;
 }
 
+/**
+ * Modo «En el celular» del portfolio (js/fx.js, data-modo="celu") en una
+ * pantalla de teléfono: en vez del sitio en vivo se muestra una captura
+ * sacada en vista de teléfono REAL (390×844, emulando un iPhone), guardada
+ * en public/images/movil/<id del proyecto>.webp.
+ *
+ * Por qué una captura y no el sitio en vivo: en el teléfono del visitante,
+ * cargar 5 sitios enteros adentro de la página es lento y gasta datos; y la
+ * mitad de los demos no se deja mostrar en un marco, así que caía en la
+ * captura de escritorio agrandada, que dentro del teléfono se veía mal.
+ *
+ * Si un proyecto nuevo todavía no tiene su captura, el archivo no existe y
+ * se sigue con el comportamiento de siempre (sitio en vivo o portada).
+ * Para sacarlas de nuevo: ver CAPTURAS-MOVIL.md.
+ */
+function esModoCelu(caja) {
+  return Boolean(caja.closest('[data-modo="celu"]'))
+    && window.matchMedia("(max-width: 768px)").matches;
+}
+
+function mostrarCapturaMovil(caja) {
+  return new Promise((resolver) => {
+    const id = caja.dataset.proyecto;
+    if (!id || caja.dataset.sinMovil) return resolver(false);
+    if (caja.querySelector(".vista-viva-movil")) return resolver(true);
+    const foto = document.createElement("img");
+    foto.className = "vista-viva-foto vista-viva-movil";
+    foto.alt = "";
+    foto.decoding = "async";
+    foto.addEventListener("load", () => {
+      caja.classList.remove("cargando");
+      resolver(true);
+    }, { once: true });
+    foto.addEventListener("error", () => {
+      foto.remove();
+      caja.dataset.sinMovil = "1";      // no volver a pedirla en esta visita
+      resolver(false);
+    }, { once: true });
+    foto.src = `/images/movil/${encodeURIComponent(id)}.webp`;
+    caja.appendChild(foto);
+  });
+}
+
 async function encender(caja) {
+  if (esModoCelu(caja) && await mostrarCapturaMovil(caja)) return;
+
   const lienzo = caja.querySelector(".vista-viva-lienzo");
   if (!lienzo || lienzo.firstChild || caja.dataset.cargando) return;
   caja.dataset.cargando = "1";
@@ -185,8 +250,11 @@ async function encender(caja) {
 
   const marco = document.createElement("iframe");
   marco.src = caja.dataset.demo;
-  marco.width = ANCHO_LOGICO;
-  marco.height = ALTO_LOGICO;
+  const { w, h } = tamanoLogico(caja);
+  marco.width = w;
+  marco.height = h;
+  marco.style.width = `${w}px`;
+  marco.style.height = `${h}px`;
   marco.scrolling = "no";          // navegadores viejos
   marco.loading = "lazy";
   marco.title = "";                       // decorativo: el link ya nombra el sitio

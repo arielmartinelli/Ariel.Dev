@@ -1,0 +1,1275 @@
+/* ==========================================================================
+   REDISEÑO v2 — capa encima de styles.css (solo la home)
+   --------------------------------------------------------------------------
+   Mantiene la identidad (violeta + cian sobre azul noche, Outfit + Inter)
+   y le suma profundidad y movimiento, con una versión de celular cuidada
+   aparte (centrada, con el menú de hamburguesa arriba).
+
+   Se carga DESPUÉS de styles.css y no toca ese archivo: para volver atrás
+   alcanza con sacar el <link> de index.html. Los efectos que necesitan JS
+   viven en js/fx.js.
+
+   Rendimiento: NO hay cursor propio, ni luz de página completa, ni grano
+   fijo encima de todo. Los tres obligaban a repintar la pantalla entera con
+   cada movimiento del mouse o del scroll y hacían lenta la página.
+   ========================================================================== */
+
+:root {
+    --v2-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --v2-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --v2-radius: 22px;
+    --v2-gutter: 16px;
+}
+
+/* Fuera el scroll horizontal accidental: el menú lateral cerrado y la mancha
+   de color de arriba a la derecha estiraban la página 8px en el celular. */
+html, body { overflow-x: clip; }
+
+body { -webkit-tap-highlight-color: transparent; }
+
+::selection { background: color-mix(in srgb, var(--primary) 45%, transparent); color: #fff; }
+
+/* ==========================================================================
+   Header y menú
+   ========================================================================== */
+.header {
+    background-color: color-mix(in srgb, var(--bg-dark) 78%, transparent);
+}
+
+.nav-link { position: relative; }
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--v2-ease);
+}
+.nav-link:hover::after,
+.nav-link.active::after { transform: scaleX(1); }
+
+/* Menú de hamburguesa: links grandes numerados que entran en cascada y el
+   botón de WhatsApp abajo de todo, a mano del pulgar. */
+.mobile-drawer { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.drawer-nav { counter-reset: dlink; gap: 6px; }
+.drawer-link {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 4px;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 0.4s ease, transform 0.5s var(--v2-ease-out), color 0.2s ease;
+}
+.drawer-link::before {
+    counter-increment: dlink;
+    content: "0" counter(dlink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--secondary);
+}
+.mobile-drawer.open .drawer-link { opacity: 1; transform: none; }
+.mobile-drawer.open .drawer-link:nth-child(1) { transition-delay: 0.08s; }
+.mobile-drawer.open .drawer-link:nth-child(2) { transition-delay: 0.13s; }
+.mobile-drawer.open .drawer-link:nth-child(3) { transition-delay: 0.18s; }
+.mobile-drawer.open .drawer-link:nth-child(4) { transition-delay: 0.23s; }
+.mobile-drawer.open .drawer-link:nth-child(5) { transition-delay: 0.28s; }
+.drawer-cta { margin-top: auto; width: 100%; padding: 15px 18px; border-radius: 14px; justify-content: center; text-align: center; }
+
+/* Las estrellas llenas salían VACÍAS: iconos.js les pone fill="currentColor"
+   como atributo, pero `.pico { fill: none }` de styles.css le gana a un
+   atributo. Se veían como contornos amarillos en vez de estrellas. */
+.pico.estrella-llena { fill: currentColor; }
+
+/* ==========================================================================
+   Botones: brillo que sigue al mouse y respuesta al toque
+   ========================================================================== */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary {
+    background:
+        radial-gradient(120px circle at var(--bx, 50%) var(--by, 50%), rgba(255,255,255,0.28), transparent 60%),
+        linear-gradient(135deg, var(--primary) 0%, #4f46e5 55%, var(--secondary) 130%);
+}
+.btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.22) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: v2-sheen 5.5s var(--v2-ease) infinite 2s;
+}
+@keyframes v2-sheen {
+    0%, 70% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+}
+.btn:active { transform: scale(0.97) !important; transition-duration: 0.08s; }
+
+/* ==========================================================================
+   Títulos palabra por palabra (js/fx.js → .fx-split)
+   ========================================================================== */
+.fx-split .fx-w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+}
+.fx-split .fx-wi {
+    display: inline-block;
+    transform: translateY(105%) rotate(3deg);
+    opacity: 0;
+    transition: transform 0.9s var(--v2-ease-out), opacity 0.6s ease;
+    transition-delay: calc(var(--i, 0) * 45ms);
+}
+.fx-split.fx-in .fx-wi { transform: none; opacity: 1; }
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+.hero-orb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+.hero-grid-floor {
+    position: absolute;
+    left: -50%; right: -50%;
+    bottom: -10%;
+    height: 55%;
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--primary) 35%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--primary) 35%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    transform: perspective(500px) rotateX(62deg);
+    transform-origin: center top;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, transparent 95%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, transparent 95%);
+    opacity: 0.35;
+    animation: v2-floor 3.5s linear infinite;
+}
+@keyframes v2-floor { to { background-position: 0 56px, 0 0; } }
+body.light-theme .hero-grid-floor { opacity: 0.18; }
+
+/* `translate` y no `transform`: transform ya lo usa .reveal-on-scroll para la
+   entrada y se pisarían. La opacidad va en los hijos por lo mismo. */
+.hero-content { translate: 0 var(--fx-par, 0); }
+.hero-content > * { opacity: var(--fx-fade, 1); }
+
+.hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 10px;
+    margin-bottom: 22px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--bg-surface-opaque) 70%, transparent);
+    border: 1px solid var(--border);
+}
+.hero-status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: v2-ping 2s ease-out infinite;
+}
+@keyframes v2-ping {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    100% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+}
+
+.hero-title {
+    font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+}
+.hero-title .gradient-text {
+    background: linear-gradient(100deg, var(--primary-light) 0%, var(--secondary) 45%, var(--accent) 90%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: v2-gradient 6s ease-in-out infinite alternate;
+}
+@keyframes v2-gradient { to { background-position: 100% 0; } }
+
+.hero-visual { perspective: 1200px; }
+.visual-glow-card .card-inner {
+    transform: rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg));
+    transition: transform 0.6s var(--v2-ease);
+    box-shadow:
+        0 30px 80px -30px color-mix(in srgb, var(--primary) 55%, transparent),
+        0 0 0 1px var(--border);
+}
+@media (hover: hover) and (min-width: 1025px) {
+    .visual-glow-card { animation: v2-float 7s ease-in-out infinite; }
+}
+@keyframes v2-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -12px; }
+}
+
+/* ==========================================================================
+   Cinta de tecnologías
+   ========================================================================== */
+.tech-marquee {
+    position: relative;
+    z-index: 5;
+    overflow: hidden;
+    padding: 18px 0;
+    border-block: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg-surface-opaque) 45%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.tech-track {
+    display: flex;
+    width: max-content;
+    animation: v2-marquee 32s linear infinite;
+}
+.tech-marquee:hover .tech-track { animation-play-state: paused; }
+.tech-list { display: flex; gap: 44px; padding-right: 44px; margin: 0; }
+.tech-list li {
+    font: 700 1.05rem/1 var(--font-heading);
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 44px;
+    transition: color 0.3s ease;
+}
+.tech-list li::after { content: "✦"; font-size: 0.7rem; color: var(--primary); }
+.tech-list li:hover { color: var(--text-primary); }
+@keyframes v2-marquee { to { transform: translateX(-50%); } }
+
+/* ==========================================================================
+   Tarjetas en general: luz interior que sigue al mouse (solo dentro de la
+   tarjeta, no en toda la página)
+   ========================================================================== */
+.paso-card,
+.stat-item,
+.contacto-form,
+.selector-box {
+    background-image: radial-gradient(420px circle at var(--sx, -999px) var(--sy, -999px),
+        color-mix(in srgb, var(--primary) 12%, transparent), transparent 65%);
+}
+.paso-card,
+.stat-item { border-radius: var(--v2-radius); }
+.stat-number { letter-spacing: -0.03em; }
+
+/* ==========================================================================
+   SERVICIOS — PC: tarjetas con borde de degradé, número de fondo, ✓ como
+   pastillas y «Ver ventajas» como botón
+   ========================================================================== */
+.services-grid { align-items: stretch; }
+.service-card {
+    position: relative;
+    border-radius: 24px;
+    padding: 34px 28px 28px;
+    background-image: radial-gradient(420px circle at var(--sx, -999px) var(--sy, -999px),
+        color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%);
+    transition: transform 0.5s var(--v2-ease), box-shadow 0.4s ease;
+}
+/* Borde de degradé: una capa con máscara que solo deja ver 1px de contorno */
+.service-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, var(--primary), var(--secondary) 50%, var(--accent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+.service-card:hover::after { opacity: 1; }
+.service-card:hover {
+    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--primary) 65%, transparent);
+}
+.service-card-3d-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+/* El número grande y apagado de fondo (lo pone fx.js en data-num) */
+.service-card-3d-inner::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -14px; right: -4px;
+    font: 800 4.2rem/1 var(--font-heading);
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 10%, transparent);
+    pointer-events: none;
+}
+.service-icon-box {
+    width: 58px; height: 58px;
+    border-radius: 16px;
+    transition: transform 0.5s var(--v2-ease), box-shadow 0.4s ease;
+}
+.service-card:hover .service-icon-box { transform: rotate(-6deg) scale(1.08); }
+.service-card h3 { font-size: 1.3rem; letter-spacing: -0.01em; margin-bottom: 10px; }
+.service-card p { font-size: 0.93rem; line-height: 1.6; margin-bottom: 20px; }
+.service-features {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 16px;
+}
+.service-features li {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--text-secondary);
+    gap: 5px;
+}
+.service-features li::before { font-size: 0.7rem; }
+.service-link {
+    margin-top: auto;
+    padding-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    text-decoration: none;
+    width: fit-content;
+}
+.service-link svg { transition: transform 0.3s var(--v2-ease); }
+.service-link:hover svg { transform: translate(3px, -3px); }
+.service-features { margin-bottom: 0; }
+
+/* ==========================================================================
+   PROCESO — línea de tiempo que se llena con el scroll
+   ========================================================================== */
+.pasos-grid { position: relative; }
+.paso-card { transition: border-color 0.4s ease, transform 0.4s var(--v2-ease), box-shadow 0.4s ease; }
+.paso-card.is-lit { border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.paso-card.is-lit .paso-num { opacity: 0.55; }
+.paso-num {
+    background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: opacity 0.5s ease;
+}
+.paso-card::before {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg-dark);
+    border: 2px solid var(--border-hover);
+    transition: all 0.4s var(--v2-ease);
+    z-index: 1;
+}
+.paso-card.is-lit::before {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--secondary) 22%, transparent);
+}
+.pasos-grid::before,
+.pasos-grid::after {
+    content: "";
+    position: absolute;
+    z-index: 0;                 /* por DETRÁS de los circulitos */
+    border-radius: 2px;
+    background: var(--border);
+}
+.paso-card { z-index: 1; }      /* la tarjeta (y su circulito) por encima de la línea */
+.pasos-grid::after {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--secondary) 60%, transparent);
+}
+@media (min-width: 769px) {
+    .pasos-grid { padding-top: 34px; }
+    /* Centro de la bolita: 34px de padding + 1px de borde de la tarjeta
+       - 31px = 4px desde arriba, y mide 16px con su borde → centro en 12px.
+       La línea mide 2px, así que arranca en 11px para pasar por el medio. */
+    .pasos-grid::before,
+    .pasos-grid::after { top: 11px; left: 24px; right: 24px; height: 2px; }
+    .pasos-grid::after { transform: scaleX(var(--fx-progress, 0)); transform-origin: left; }
+    .paso-card::before { top: -31px; left: 24px; }
+}
+
+/* ==========================================================================
+   PORTFOLIO
+   ========================================================================== */
+/* Link chico al lado del título */
+.portfolio-header { align-items: flex-end; }
+.ver-todos-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    border: 1px solid var(--border-hover);
+    background: color-mix(in srgb, var(--bg-surface-opaque) 60%, transparent);
+    white-space: nowrap;
+    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s var(--v2-ease);
+}
+.ver-todos-mini svg { width: 16px; height: 16px; transition: transform 0.3s var(--v2-ease); }
+.ver-todos-mini:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.ver-todos-mini:hover svg { transform: translateX(4px); }
+
+/* El botón grande «Ver todos los proyectos», pegado al último proyecto.
+   Antes la última tarjeta arrastraba los 220px de margen que separan las
+   tarjetas apiladas, y el botón quedaba lejísimos. */
+/* La última tarjeta sin margen: «Ver todos los proyectos» queda pegado
+   debajo. Con el escalón chico (16px, app.js medidasApilado) la última llega
+   igual a su lugar de frenado; un margen acá solo dejaba un hueco. */
+#projects-stack-container > .stage-card:last-child { margin-bottom: 0; }
+
+/* PC: el encabezado de la sección queda clavado arriba y las tarjetas se
+   apilan debajo de él (las medidas las calcula app.js, medidasApilado). */
+@media (min-width: 769px) {
+    .portfolio-header {
+        position: sticky;
+        /* Se frena un poco por debajo del encabezado, no pegado a él. */
+        top: calc(var(--alto-header, 70px) + 28px);
+        /* Que se SUELTE junto con las tarjetas y no después. Un elemento
+           sticky se suelta cuando su caja con margen llega al final de su
+           contenedor; el título vive en .container, que termina más abajo que
+           el mazo (después viene «Ver todos»). Ese sobrante (--cola-portfolio,
+           lo mide fx.js) va como margen de abajo, y se descuenta arriba del
+           mazo para que nada se mueva de lugar. */
+        margin-bottom: var(--cola-portfolio, 0px) !important;
+        z-index: 30;
+        max-width: none;
+        margin-bottom: 24px;
+        padding: 14px 0 12px;
+        background: transparent;
+    }
+    /* Sin fondo ni sombreado: el título queda limpio sobre la página.
+       Las tarjetas se frenan debajo de él (app.js, medidasApilado), así que
+       mientras el mazo está armado no pasan por detrás del título. */
+    .portfolio-header .section-title { font-size: 2.1rem; }
+    .portfolio-header + .projects-stack-wrapper {
+        margin-top: calc(24px - var(--cola-portfolio, 0px)) !important;
+    }
+    .portfolio-header .section-tag { margin-bottom: 4px; }
+}
+.projects-stack-wrapper #projects-stack-container { margin-bottom: 0 !important; }
+.ver-todos-caja { margin-top: 14px; }
+
+@media (hover: hover) and (min-width: 1025px) {
+    .stage-img-box { transition: transform 0.7s var(--v2-ease), box-shadow 0.7s ease; transform: perspective(1200px) rotateY(-6deg) rotateX(3deg); }
+    .stage-card:hover .stage-img-box {
+        transform: perspective(1200px) rotateY(0) rotateX(0) translateY(-6px);
+        box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--primary) 70%, transparent);
+    }
+}
+
+/* ==========================================================================
+   TESTIMONIOS
+   ========================================================================== */
+.resenas-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin: -12px auto 28px;
+}
+.resenas-resumen[hidden] { display: none; }
+.resenas-resumen-nota {
+    font: 800 2rem/1 var(--font-heading);
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.resenas-resumen-estrellas { display: inline-flex; gap: 2px; }
+.resenas-resumen-cant { font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); }
+
+.resenas-cinta {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    padding-block: 10px;
+}
+.resena-card-item { flex-basis: 380px; }
+.resena-card-inner {
+    height: auto;
+    min-height: 220px;
+    padding: 24px 24px 20px;
+    border-radius: 22px;
+    background-image: radial-gradient(380px circle at var(--sx, -999px) var(--sy, -999px),
+        color-mix(in srgb, var(--primary) 13%, transparent), transparent 65%);
+}
+.resena-card-inner:hover {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    box-shadow: 0 24px 50px -28px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+.resena-comilla {
+    position: absolute;
+    top: 2px; right: 18px;
+    font: 800 5.5rem/1 Georgia, serif;
+    color: color-mix(in srgb, var(--primary) 22%, transparent);
+    pointer-events: none;
+}
+.resena-comment {
+    font-style: normal;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    opacity: 0.88;
+    -webkit-line-clamp: 3;
+}
+.resena-author-box { justify-content: flex-start; padding-top: 14px; }
+.resena-author-info { flex: 1; }
+.resena-avatar {
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font: 800 1rem/1 var(--font-heading);
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+/* ==========================================================================
+   CONTACTO
+   ========================================================================== */
+/* Sin formulario: una sola columna centrada. WhatsApp grande arriba y,
+   debajo, correo e Instagram lado a lado. */
+.contacto-container {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+    margin: 0 auto;
+}
+.contacto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.contacto-canales-mini { display: flex; flex-direction: row; gap: 14px; }
+.contacto-canales-mini .contacto-canal { flex: 1; min-width: 0; }
+.contacto-canal {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    background-image: radial-gradient(300px circle at var(--sx, -999px) var(--sy, -999px),
+        color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: transform 0.35s var(--v2-ease), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+.contacto-canal:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    box-shadow: 0 20px 40px -24px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+.canal-icono {
+    width: 46px; height: 46px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: var(--primary-light);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.canal-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.canal-texto strong { font-family: var(--font-heading); font-size: 1rem; font-weight: 700; }
+.canal-texto small {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.canal-flecha { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-muted); transition: transform 0.3s var(--v2-ease), color 0.3s ease; }
+.contacto-canal:hover .canal-flecha { transform: translateX(4px); color: var(--text-primary); }
+
+/* WhatsApp: el canal principal, verde y grande */
+.contacto-canal-wa {
+    padding: 30px 28px;
+    border-radius: 24px;
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, #22c55e 0%, #128c7e 100%);
+    box-shadow: 0 22px 44px -22px rgba(34, 197, 94, 0.75);
+}
+.contacto-canal-wa:hover { box-shadow: 0 26px 50px -20px rgba(34, 197, 94, 0.85); }
+.contacto-canal-wa .canal-icono { color: #fff; background: rgba(255, 255, 255, 0.18); width: 64px; height: 64px; border-radius: 18px; }
+.wa-logo { width: 36px; height: 36px; display: block; }
+.contacto-canal-wa .canal-texto strong { font-size: 1.45rem; letter-spacing: -0.01em; }
+.contacto-canal-wa .canal-texto small { font-size: 0.95rem; }
+.contacto-canal-wa .canal-flecha { width: 24px; height: 24px; }
+.contacto-canal-wa .canal-texto small { color: rgba(255, 255, 255, 0.85); }
+.contacto-canal-wa .canal-flecha { color: #fff; }
+
+.contacto-form { border-radius: 24px; }
+.contacto-form-titulo {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+}
+.contacto-form input:focus,
+.contacto-form select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent) !important;
+    outline: none;
+}
+
+/* ==========================================================================
+   CELULAR — centrado, con la hamburguesa arriba
+   ========================================================================== */
+@media (max-width: 768px) {
+    .container { padding-left: var(--v2-gutter); padding-right: var(--v2-gutter); }
+    section { padding: 56px 0; }
+
+    .section-header,
+    .section-header.text-center { text-align: center; margin: 0 auto 28px; }
+    .section-header.flex-header { align-items: center; gap: 14px; }
+    .section-title { font-size: clamp(1.85rem, 1.2rem + 3.2vw, 2.3rem); letter-spacing: -0.025em; line-height: 1.1; }
+    .section-desc { font-size: 1rem; margin-top: 10px; }
+    .section-tag { font-size: 0.75rem; margin-bottom: 8px; }
+
+    .header-container { padding: 12px var(--v2-gutter); padding-top: max(12px, env(safe-area-inset-top)); }
+    .logo { font-size: 1.15rem; }
+
+    /* ---------- Hero ---------- */
+    .hero-section { padding-top: 96px; padding-bottom: 32px; min-height: auto; }
+    .hero-container { gap: 28px; text-align: center; }
+    .hero-visual { order: 0; }
+    .hero-subtitle { margin: 0 auto 26px; font-size: 1.02rem; }
+    .hero-tagline { font-size: 0.74rem; margin-bottom: 12px; }
+    .hero-title { font-size: clamp(2.15rem, 1.4rem + 4.2vw, 2.7rem); margin-bottom: 16px; }
+    .hero-status { font-size: 0.75rem; margin-bottom: 16px; }
+    .hero-actions-group { flex-direction: column; gap: 10px; align-items: stretch; }
+    .hero-actions-group .btn { width: 100%; padding: 16px 20px; font-size: 1.02rem; border-radius: 16px; }
+    .hero-orb { opacity: 0.7; }
+    .hero-grid-floor { height: 38%; opacity: 0.22; }
+    .visual-glow-card { max-width: 100%; margin: 0 auto; }
+    .visual-glow-card .card-inner { border-radius: 24px; text-align: left; }
+
+    /* ---------- Cinta ---------- */
+    .tech-marquee { padding: 14px 0; }
+    .tech-list li { font-size: 0.92rem; gap: 32px; }
+    .tech-list { gap: 32px; padding-right: 32px; }
+
+    /* ---------- Números 2×2 ---------- */
+    .stats-section { padding: 28px 0 8px; }
+    .stats-container { grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+    .stat-item { padding: 18px 12px; border-radius: 18px; }
+    .stat-number { font-size: 2.2rem; margin-bottom: 6px; }
+    .stat-label { font-size: 0.8rem; line-height: 1.3; }
+
+    /* ---------- Servicios: filas que se despliegan ---------- */
+    .services-grid { display: flex; flex-direction: column; gap: 10px; }
+    .service-card {
+        padding: 16px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .service-card::after { opacity: 0; }
+    .service-card.is-open::after { opacity: 1; }
+    .service-card-3d-inner {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        column-gap: 14px;
+        align-items: center;
+    }
+    .service-card-3d-inner::before { display: none; }
+    .service-icon-box {
+        grid-row: 1 / span 2;
+        width: 48px; height: 48px;
+        margin: 0;
+        border-radius: 14px;
+        align-self: start;
+    }
+    .service-icon-box svg { width: 22px; height: 22px; }
+    .service-card h3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 1.08rem;
+        margin: 0 0 2px;
+        outline: none;
+    }
+    /* chevron */
+    .service-card h3::after {
+        content: "";
+        width: 9px; height: 9px;
+        flex-shrink: 0;
+        margin-right: 4px;
+        border-right: 2px solid var(--text-muted);
+        border-bottom: 2px solid var(--text-muted);
+        transform: rotate(45deg) translate(-2px, -2px);
+        transition: transform 0.35s var(--v2-ease), border-color 0.3s ease;
+    }
+    .service-card.is-open h3::after { transform: rotate(225deg); border-color: var(--secondary); }
+    .service-card h3:focus-visible { text-decoration: underline; }
+    .service-card p {
+        grid-column: 2;
+        font-size: 0.86rem;
+        line-height: 1.45;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .service-card.is-open p { display: block; }
+    .service-features,
+    .service-link {
+        grid-column: 1 / -1;
+        display: none;
+    }
+    /* Desplegado: lista vertical, una característica por renglón. Como
+       pastillas centradas quedaban 2 arriba y 1 abajo (un triángulo raro). */
+    .service-card.is-open .service-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin-top: 14px;
+        padding: 4px 14px;
+        border-top: 0;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--primary) 7%, transparent);
+        border: 1px solid var(--border);
+        animation: v2-drop 0.4s var(--v2-ease-out);
+    }
+    .service-card.is-open .service-features li {
+        padding: 10px 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-size: 0.86rem;
+        gap: 10px;
+    }
+    .service-card.is-open .service-features li + li { border-top: 1px solid var(--border); }
+    .service-card.is-open .service-link {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--primary) 14%, transparent);
+        animation: v2-drop 0.4s var(--v2-ease-out);
+    }
+    @keyframes v2-drop { from { opacity: 0; transform: translateY(-6px); } }
+
+    /* ---------- Proceso: línea vertical a la izquierda, texto centrado ---------- */
+    .pasos-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 30px;
+        margin-top: 8px;
+    }
+    /* Mismo cálculo en horizontal: 30px + 1px - 27px = 4px, más 8px de
+       media bolita → centro en 12px; la línea de 2px va en 11px. */
+    .pasos-grid::before,
+    .pasos-grid::after { left: 11px; top: 10px; bottom: 10px; width: 2px; }
+    .pasos-grid::after {
+        background: linear-gradient(180deg, var(--primary), var(--secondary));
+        transform: scaleY(var(--fx-progress, 0));
+        transform-origin: top;
+    }
+    .paso-card { padding: 18px 40px 16px; border-radius: 18px; gap: 4px; text-align: center; align-items: center; }
+    .paso-card::before { left: -27px; top: 22px; }
+    .paso-titulo { padding-right: 0; }
+    .paso-titulo, .paso-desc { min-height: 0; }
+    .paso-num { font-size: 1.5rem; top: 12px; right: 12px; }
+    .paso-plazo { padding-top: 6px; }
+
+    /* ---------- Portfolio ---------- */
+    /* En el celular el atajo chico sobra: el botón grande queda justo
+       debajo del carrusel. */
+    .ver-todos-mini { display: none; }
+    .ver-todos-caja { margin-top: 10px; }
+    .ver-todos-btn {
+        width: 100%;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 15px 16px;
+        font-size: 0.98rem;
+        border-radius: 16px;
+    }
+    .projects-mobile-dots { margin-top: 10px !important; }
+
+    /* Modo alternativo: carrusel 3D (fx.js → MODO_PORTFOLIO = "3d"). Las vecinas se giran según la distancia al
+       centro (variables --ry/--sc/--dim que calcula fx.js en cada scroll). */
+    #projects-stack-container[data-modo="3d"] {
+        padding: 12px 11% 24px !important;
+        gap: 0 !important;
+    }
+    #projects-stack-container[data-modo="3d"] .stage-card {
+        flex: 0 0 78% !important;
+        width: 78% !important;
+    }
+    #projects-stack-container[data-modo="3d"] .stage-card-inner {
+        transform: perspective(900px) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)) !important;
+        filter: brightness(var(--dim, 1)) !important;
+        min-height: 420px !important;
+        text-align: center;
+    }
+    #projects-stack-container[data-modo="3d"] .stack-card-info > div { justify-content: center; }
+    #projects-stack-container[data-modo="3d"] .stage-img-box {
+        height: 170px !important;
+        min-height: 170px !important;
+        max-height: 170px !important;
+    }
+
+    /* Modo en uso: cada proyecto adentro de un teléfono, con su versión mobile
+       (vista-viva.js le dice al sitio que la pantalla mide 390px). */
+    #projects-stack-container[data-modo="celu"] .stage-card-inner {
+        background: transparent !important;
+        border: 0 !important;
+        padding: 6px 4px 8px !important;
+        min-height: 0 !important;
+        align-items: center;
+        text-align: center;
+    }
+    #projects-stack-container[data-modo="celu"] .stage-img-box {
+        position: relative;
+        width: 232px !important;
+        height: 486px !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 auto;
+        padding: 9px;
+        border-radius: 40px !important;
+        background: #05060b;
+        box-shadow:
+            0 0 0 1.5px rgba(255, 255, 255, 0.16),
+            0 30px 60px -22px color-mix(in srgb, var(--primary) 70%, transparent) !important;
+    }
+    #projects-stack-container[data-modo="celu"] .stage-img-box::before {
+        content: "";
+        position: absolute;
+        /* Isla dinámica más chica: tapa menos la página de adentro. */
+        top: 15px; left: 50%;
+        translate: -50% 0;
+        width: 50px; height: 14px;
+        border-radius: 14px;
+        background: #05060b;
+        z-index: 5;
+    }
+    #projects-stack-container[data-modo="celu"] .marco-nav { border-radius: 31px; border: 0; }
+    #projects-stack-container[data-modo="celu"] .marco-nav-barra { display: none; }
+    /* Orden de la tarjeta: categoría → título → descripción → TELÉFONO →
+       «Visitar página». `display: contents` deja que los hijos de
+       .stack-card-info se ordenen junto con el teléfono, que es su hermano. */
+    #projects-stack-container[data-modo="celu"] .stack-card-info { display: contents !important; }
+    #projects-stack-container[data-modo="celu"] .stack-card-tag   { order: 1; margin: 0 auto; }
+    /* MISMA ALTURA EN TODAS LAS TARJETAS, diga lo que diga cada una:
+       el título va siempre en UN renglón (si no entra, «…») y la descripción
+       ocupa SIEMPRE 3 renglones de alto: si es corta queda aire abajo, si es
+       larga se corta en el tercero. Así el teléfono y el botón caen a la
+       misma altura en todas y el carrusel no «salta» al deslizar. */
+    #projects-stack-container[data-modo="celu"] .stack-card-title {
+        order: 2;
+        margin: 2px 0 0 !important;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #projects-stack-container[data-modo="celu"] .stack-card-desc  {
+        order: 3;
+        display: -webkit-box !important;
+        margin: 0 auto 6px !important;
+        max-width: 330px;
+        line-height: 1.45 !important;
+        height: calc(3 * 1.45em);
+        -webkit-line-clamp: 3 !important;
+    }
+    #projects-stack-container[data-modo="celu"] .stage-img-box { order: 4 !important; margin-top: 6px; }
+    #projects-stack-container[data-modo="celu"] .stack-card-link  { order: 5; max-width: 300px; margin: 8px auto 0; }
+    /* Los lenguajes usados no van en el celular (en PC sí). */
+    #projects-stack-container[data-modo="celu"] .stack-card-info > div { display: none !important; }
+    #projects-stack-container[data-modo="celu"] .stage-card-inner { gap: 8px !important; }
+
+    /* ---------- Testimonios: en el celular se quedan como estaban ---------- */
+    .resena-card-item { flex-basis: 85vw; }
+    .resena-card-inner { min-height: 200px; padding: 20px; }
+    .resena-comment { -webkit-line-clamp: 2; font-size: 0.9rem; }
+    .resenas-resumen { margin: -8px auto 20px; }
+    .resenas-resumen-nota { font-size: 1.6rem; }
+
+    /* ---------- Contacto ---------- */
+    .contacto-container { gap: 14px; }
+    .contacto-canal-wa { padding: 22px 18px; }
+    .contacto-canal-wa .canal-icono { width: 54px; height: 54px; border-radius: 16px; }
+    .wa-logo { width: 30px; height: 30px; }
+    .contacto-canal-wa .canal-texto strong { font-size: 1.2rem; }
+    /* Correo e Instagram: dos pastillas lado a lado, solo con el nombre */
+    .contacto-canales-mini { gap: 10px; }
+    .contacto-canales-mini .contacto-canal {
+        flex: 1;
+        justify-content: center;
+        padding: 14px 10px;
+        border-radius: 16px;
+        gap: 8px;
+    }
+    .contacto-canales-mini .canal-icono { width: 34px; height: 34px; border-radius: 10px; }
+    .contacto-canales-mini .canal-texto { flex: 0 1 auto; }
+    .contacto-canales-mini .canal-texto small,
+    .contacto-canales-mini .canal-flecha { display: none; }
+    .contacto-form { padding: 20px !important; margin-top: 6px; }
+    .contacto-form-titulo { text-align: center; font-size: 1rem; }
+
+    .footer-content { gap: 12px; }
+
+    .service-card:active,
+    .paso-card:active,
+    .stat-item:active,
+    .contacto-canal:active { transform: scale(0.98) !important; transition-duration: 0.1s; }
+}
+
+/* ==========================================================================
+   Menos movimiento: todo quieto, todo visible
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .hero-grid-floor,
+    .tech-track,
+    .btn-primary::after,
+    .hero-status-dot,
+    .hero-title .gradient-text,
+    .visual-glow-card { animation: none !important; }
+    .fx-split .fx-wi { transform: none; opacity: 1; transition: none; }
+    .drawer-link { opacity: 1; transform: none; transition: none; }
+}
+
+/* ==========================================================================
+   HERO — Comparativa «Sin página web vs Con página web» (js/comparativa.js)
+   --------------------------------------------------------------------------
+   Dos estados: data-estado="sin" (gris/rojo apagado) y "con" (violeta→cian).
+   Todo cambia con transiciones de CSS: alto de las barras (--h), ancho de
+   los medidores (--w) y colores. El JS solo cambia variables y textos.
+   ========================================================================== */
+.cmp {
+    --cmp-sin: #f87171;
+    --cmp-sin-suave: color-mix(in srgb, #f87171 16%, transparent);
+    --cmp-con-a: var(--primary);
+    --cmp-con-b: var(--secondary);
+    --cmp-tono: var(--cmp-sin);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    font-size: 0.82rem;
+}
+body.light-theme .cmp { --cmp-sin: #dc2626; }
+.cmp[data-estado="con"] { --cmp-tono: var(--secondary); }
+
+.cmp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* Interruptor con pastilla que se desliza */
+.cmp-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    border: 1px solid var(--border);
+}
+.cmp-switch button {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    background: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font: 700 0.74rem/1 var(--font-heading);
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.35s ease;
+}
+.cmp-switch button[aria-pressed="true"] { color: #fff; }
+.cmp-switch-pill {
+    position: absolute;
+    top: 3px; bottom: 3px; left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--cmp-sin);
+    transition: transform 0.55s var(--v2-ease-out), background 0.55s ease, box-shadow 0.55s ease;
+}
+.cmp[data-estado="con"] .cmp-switch-pill {
+    transform: translateX(100%);
+    background: linear-gradient(135deg, var(--cmp-con-a), var(--cmp-con-b));
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--primary) 80%, transparent);
+}
+.cmp-etiqueta {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+/* Gráfico de barras */
+.cmp-grafico {
+    padding: 12px 14px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+.cmp-grafico-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.cmp-total {
+    font: 800 1.6rem/1 var(--font-heading);
+    letter-spacing: -0.03em;
+    color: var(--cmp-tono);
+    transition: color 0.5s ease;
+}
+.cmp-total small { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; letter-spacing: 0; }
+.cmp-barras {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    height: 96px;
+    margin-top: 10px;
+    align-items: end;
+}
+.cmp-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.cmp-barra {
+    width: 100%;
+    max-width: 34px;
+    height: var(--h, 6%);
+    border-radius: 7px 7px 3px 3px;
+    background: var(--cmp-sin-suave);
+    border: 1px solid color-mix(in srgb, var(--cmp-sin) 45%, transparent);
+    transition:
+        height 0.8s var(--v2-ease-out) calc(var(--i) * 60ms),
+        background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+}
+.cmp[data-estado="con"] .cmp-barra {
+    background: linear-gradient(to top, var(--cmp-con-a), var(--cmp-con-b));
+    border-color: transparent;
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--secondary) 80%, transparent);
+}
+.cmp-mes { font-size: 0.6rem; color: var(--text-muted); }
+
+/* Beneficios con medidor */
+.cmp-beneficios { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cmp-ben-cab { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+.cmp-ben-rotulo { color: var(--text-secondary); font-weight: 600; }
+.cmp-ben-valor {
+    font-weight: 700;
+    color: var(--cmp-tono);
+    text-align: right;
+    transition: color 0.5s ease;
+}
+.cmp-medidor {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    overflow: hidden;
+}
+.cmp-medidor-relleno {
+    display: block;
+    height: 100%;
+    width: var(--w, 0%);
+    border-radius: inherit;
+    background: var(--cmp-sin);
+    transition: width 0.9s var(--v2-ease-out), background 0.6s ease;
+}
+.cmp[data-estado="con"] .cmp-medidor-relleno { background: linear-gradient(90deg, var(--cmp-con-a), var(--cmp-con-b)); }
+
+/* Costo */
+.cmp-costo {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--cmp-tono) 10%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--cmp-tono) 40%, transparent);
+    transition: background 0.5s ease, border-color 0.5s ease;
+}
+.cmp-costo-rotulo {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cmp-tono);
+}
+.cmp-costo-txt { color: var(--text-primary); font-weight: 600; line-height: 1.35; }
+/* Las dos versiones del costo ocupan lo mismo (2 renglones de alto), así la
+   tarjeta no cambia de tamaño al pasar de «sin» a «con». */
+.cmp-costo { min-height: calc(2 * 1.35em + 22px); }
+
+/* Titular de cada estado */
+.cmp-veredicto {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+.cmp-veredicto-ico {
+    width: 34px; height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--cmp-tono);
+    background: color-mix(in srgb, var(--cmp-tono) 14%, transparent);
+    transition: color 0.5s ease, background 0.5s ease;
+}
+.cmp-veredicto-ico svg,
+.cmp-aviso-ico svg {
+    width: 18px; height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.cmp-veredicto-txt {
+    font: 800 1.15rem/1.2 var(--font-heading);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cmp[data-estado="sin"] .cmp-veredicto-txt { color: var(--text-secondary); }
+
+/* Avisos de consultas: alto fijo de dos avisos */
+.cmp-avisos {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    height: calc(2 * 44px + 6px);
+    overflow: hidden;
+}
+.cmp-aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--secondary) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--secondary) 28%, transparent);
+    animation: cmp-cae 0.55s var(--v2-ease-out);
+}
+.cmp-aviso:nth-child(2) { opacity: 0.55; animation: none; }
+@keyframes cmp-cae {
+    from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+}
+.cmp-aviso-ico {
+    width: 28px; height: 28px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(135deg, #22c55e, #128c7e);
+}
+.cmp-aviso-ico svg { width: 15px; height: 15px; }
+.cmp-aviso-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.cmp-aviso-txt strong { font-size: 0.8rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-aviso-txt small { font-size: 0.68rem; color: var(--text-muted); }
+.cmp-aviso-hora { font-size: 0.64rem; font-weight: 700; color: var(--secondary); }
+.cmp-aviso-apagado {
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+    border: 1px dashed var(--border-hover);
+    animation: none;
+}
+.cmp-aviso-apagado .cmp-aviso-ico { background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-muted); }
+.cmp-aviso-apagado strong { color: var(--text-muted); }
+
+/* PC: la tarjeta del hero, más grande */
+@media (min-width: 1025px) {
+    .hero-container { grid-template-columns: 1fr 1fr; gap: 56px; }
+    .visual-glow-card { max-width: 520px; }
+    .cmp { font-size: 0.9rem; gap: 16px; }
+    .cmp-barras { height: 120px; }
+    .cmp-total { font-size: 1.9rem; }
+    .cmp-veredicto-txt { font-size: 1.3rem; }
+    .cmp-switch button { padding: 8px 16px; font-size: 0.8rem; }
+}
+
+/* Barrita que marca cuánto falta para el próximo cambio automático */
+.cmp-progreso {
+    position: absolute;
+    left: 0; right: 0; bottom: -14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+}
+.cmp-progreso span {
+    display: block;
+    height: 100%;
+    background: var(--cmp-tono);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.cmp-manual .cmp-progreso { display: none; }
+
+@media (max-width: 768px) {
+    .cmp { font-size: 0.8rem; gap: 12px; }
+    .cmp-switch button { padding: 7px 10px; font-size: 0.7rem; }
+    .cmp-barras { height: 80px; }
+    /* Rótulo y valor pueden ocupar dos renglones en pantallas angostas:
+       se reservan siempre los dos, así «sin» y «con» miden lo mismo. */
+    .cmp-ben-cab { min-height: calc(2 * 1.3em); line-height: 1.3; align-items: flex-start; }
+    .cmp-veredicto-txt { font-size: 1.05rem; }
+    .cmp-veredicto-ico { width: 30px; height: 30px; }
+    .cmp-total { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cmp *, .cmp *::before { transition: none !important; }
+}

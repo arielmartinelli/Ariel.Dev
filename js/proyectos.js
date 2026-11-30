@@ -245,7 +245,7 @@ function tarjeta(p, i, enTodos) {
         ${tags ? `<div class="pcard-tags">${tags}</div>` : ""}
         ${tieneDemo ? `
           <span class="pcard-link">
-            Visitar demo
+            Visitar página
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
