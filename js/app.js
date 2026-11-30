@@ -11,7 +11,8 @@ import {
     isValidEmail,
     LIMITS,
 } from "./security.js";
-import { pantallaViva, activarVistasVivas } from "./vista-viva.js";
+import { activarVistasVivas } from "./vista-viva.js";
+import { tarjetaApilada, tarjetaApiladaEsqueleto } from "./tarjeta-proyecto.js";
 // Hero: comparativa «Sin página web vs Con página web». El panel de
 // estadísticas anterior sigue en ./panel-demo.js; para volver a él, importar
 // montarPanelDemo y llamarlo en lugar de montarComparativa.
@@ -178,39 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
      * Lleva el mismo `top` escalonado que las reales para que el apilado
      * sticky se vea igual desde el primer cuadro.
      */
-    function tarjetaFantasmaLanding(i) {
-        return `
-            <div class="stage-card" data-esqueleto aria-hidden="true" style="z-index:${i + 1}; top: calc(160px + ${i * 35}px);">
-                <div class="stage-card-inner">
-                    <div class="stack-card-info">
-                        <span class="stack-card-tag hueso">&nbsp;</span>
-                        <h3 class="stack-card-title"><span class="hueso hueso-titulo">&nbsp;</span></h3>
-                        <p class="stack-card-desc hueso-parrafo">
-                            <span class="hueso hueso-linea"></span>
-                            <span class="hueso hueso-linea"></span>
-                            <span class="hueso hueso-linea"></span>
-                        </p>
-                        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
-                            <span class="hueso hueso-pildora"></span>
-                            <span class="hueso hueso-pildora"></span>
-                            <span class="hueso hueso-pildora"></span>
-                        </div>
-                        <span class="stack-card-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                    </div>
-                    <div class="stage-img-box">
-                        <div class="marco-nav">
-                            <div class="marco-nav-barra">
-                                <span class="marco-nav-punto"></span>
-                                <span class="marco-nav-punto"></span>
-                                <span class="marco-nav-punto"></span>
-                                <span class="marco-nav-url hueso">&nbsp;</span>
-                            </div>
-                            <div class="marco-nav-pantalla"><div class="hueso stage-img"></div></div>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-    }
+    // La tarjeta «cargando» vive en tarjeta-proyecto.js, junto a la real.
+    const tarjetaFantasmaLanding = (i) => tarjetaApiladaEsqueleto(i);
 
     async function renderPortfolio(filter = "all") {
         const container = document.getElementById("projects-stack-container");
@@ -266,53 +236,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const hayMas = filteredProjects.length - visibles.length;
 
             visibles.forEach((proj, i) => {
-                const card = document.createElement("div");
-                // Todo dato de proyecto proviene de la base y debe tratarse como
-                // no confiable: se escapa en contexto HTML y se validan los esquemas de URL.
-                const safeTitle = escapeHtml(proj.title);
-                const safeDemoUrl = safeUrl(proj.demoUrl);
-                const tagsHTML = (proj.tags || [])
-                    .slice(0, LIMITS.TAGS_COUNT)
-                    .map(t => `<span class="tag">${escapeHtml(String(t).trim().slice(0, LIMITS.TAG))}</span>`)
-                    .join("");
-                const demoLinkHTML = safeDemoUrl && safeDemoUrl !== '#' ? `
-                    <a href="${escapeHtml(safeDemoUrl)}" target="_blank" rel="noopener noreferrer" class="stack-card-link">
-                        Visitar página
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                ` : '';
-
-                // 3D Stage — Stacking Deck
-                card.className = "stage-card";
-                card.style.zIndex = i + 1;
-                card.style.top = `calc(160px + ${i * 35}px)`;
-                card.innerHTML = `
-                    <div class="stage-card-inner reveal-on-scroll" data-number="0${i + 1}">
-                        <div class="stack-card-info">
-                            <span class="stack-card-tag">${escapeHtml(getCategoryLabel(proj.category))}</span>
-                            <h3 class="stack-card-title">${safeTitle}</h3>
-                            <p class="stack-card-desc">${escapeHtml(proj.description)}</p>
-                            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">${tagsHTML}</div>
-                            ${demoLinkHTML}
-                        </div>
-                        <div class="stage-img-box">
-                            <!-- Marco de navegador: ver .marco-nav en styles.css. -->
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra" aria-hidden="true">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url">${escapeHtml(dominioDeUrl(proj.demoUrl))}</span>
-                                </div>
-                                <div class="marco-nav-pantalla">
-                                    ${pantallaViva(safeDemoUrl, safeTitle, proj.id)}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                container.appendChild(card);
+                // La tarjeta la arma tarjeta-proyecto.js: la misma pieza que
+                // usa /proyectos, con el escapado de datos adentro.
+                container.insertAdjacentHTML("beforeend", tarjetaApilada(proj, i, getCategoryLabel));
+                const card = container.lastElementChild;
 
                 const innerCard = card.querySelector('.stage-card-inner');
                 if (innerCard && scrollRevealObserver) {
@@ -440,16 +367,6 @@ document.addEventListener("DOMContentLoaded", () => {
      * Sin "https://" ni "www.", como se lee en una barra de verdad. Si la URL
      * no sirve devuelve vacío: mejor una barra sin texto que una que diga "#".
      */
-    function dominioDeUrl(url) {
-        try {
-            const u = new URL(String(url));
-            if (!/^https?:$/.test(u.protocol)) return "";
-            return u.hostname.replace(/^www\./, "");
-        } catch {
-            return "";
-        }
-    }
-
     function getCategoryLabel(catId) {
         const cat = cachedCategories.find(c => c.id === catId);
         return cat ? cat.label : "Web";
@@ -1129,6 +1046,9 @@ document.addEventListener("DOMContentLoaded", () => {
            (Mis trabajos · Explora mis creaciones · Ver todos) queda clavado
            arriba (position: sticky en v2.css) y las tarjetas se frenan justo
            debajo, con un escalón chico para que se note el mazo. */
+        const ASOMO_MAX = 24;   // cuánto asoman, como mucho, las tarjetas de atrás
+        const ASOMO_PASO = 8;   // cuánto sube cada tarjeta por cada una que tiene encima
+
         const medidasApilado = () => {
             const header = document.querySelector('.header');
             const titulo = document.querySelector('.portfolio-header');
@@ -1139,7 +1059,13 @@ document.addEventListener("DOMContentLoaded", () => {
                             ? topeTitulo
                             : (header ? header.getBoundingClientRect().height : 72))
                        + (titulo ? titulo.getBoundingClientRect().height : 90);
-            return { startTop: Math.round(alto + 16), stepOffset: 16 };
+            /* TODAS las tarjetas se frenan en el MISMO lugar (stepOffset 0).
+               Antes cada una se frenaba 16px más abajo que la anterior, así
+               que la quinta quedaba 64px más abajo que la primera y parecía
+               que «no subía como las otras». El efecto de mazo ahora lo dan
+               las de ATRÁS: suben un poco (hasta ASOMO_MAX px) y se achican.
+               Por eso el lugar de frenado deja ese margen libre arriba. */
+            return { startTop: Math.round(alto + 16 + ASOMO_MAX), stepOffset: 0 };
         };
 
         const updateCardTops = () => {
@@ -1157,6 +1083,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     cachedCards[i].style.top = `${startTop + (i * stepOffset)}px`;
                 }
             }
+            igualarAlturas(isMobile);
+        };
+
+        /* Todas las tarjetas con la altura de la más alta (solo en PC).
+           Una tarjeta fija se suelta cuando su borde de abajo (más su margen)
+           toca el final del mazo: si una mide más que las otras (título en dos
+           renglones, más etiquetas), se va ANTES y el mazo se desarma mientras
+           la última todavía está llegando. Con la misma altura se van juntas. */
+        const igualarAlturas = (isMobile) => {
+            const interiores = [...cachedCards].map((c) => c.querySelector('.stage-card-inner')).filter(Boolean);
+            interiores.forEach((el) => { el.style.minHeight = ''; });
+            if (isMobile || interiores.length < 2) return;
+            const maxima = Math.max(...interiores.map((el) => el.offsetHeight));
+            interiores.forEach((el) => { el.style.minHeight = `${maxima}px`; });
         };
 
         recachearApilado = () => {
@@ -1208,7 +1148,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (currentTop <= baseTop + 20) {
                     const targetScale = Math.max(0.78, 1 - (stackedAbove * 0.035));
-                    innerCard.style.transform = `perspective(1200px) scale(${targetScale})`;
+                    const asomo = Math.min(ASOMO_MAX, stackedAbove * ASOMO_PASO);
+                    innerCard.style.transform = `perspective(1200px) translateY(-${asomo.toFixed(1)}px) scale(${targetScale})`;
                     if (!isLightTheme) {
                         const brightness = Math.max(0.45, 1 - (stackedAbove * 0.1));
                         innerCard.style.filter = `brightness(${Math.round(brightness * 100)}%)`;

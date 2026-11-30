@@ -447,10 +447,17 @@ body.light-theme .hero-grid-floor { opacity: 0.18; }
 /* El botón grande «Ver todos los proyectos», pegado al último proyecto.
    Antes la última tarjeta arrastraba los 220px de margen que separan las
    tarjetas apiladas, y el botón quedaba lejísimos. */
-/* La última tarjeta sin margen: «Ver todos los proyectos» queda pegado
-   debajo. Con el escalón chico (16px, app.js medidasApilado) la última llega
-   igual a su lugar de frenado; un margen acá solo dejaba un hueco. */
-#projects-stack-container > .stage-card:last-child { margin-bottom: 0; }
+/* PC: TODAS las tarjetas con el mismo margen chico, incluida la última.
+   Antes tenían 220px (styles.css) y la última 0: como una tarjeta fija se
+   suelta cuando su margen toca el final del mazo, las primeras se iban 220px
+   ANTES de que llegara la última, y la última nunca quedaba donde las otras.
+   Con el mismo margen en todas, el mazo entero espera a la última y se va
+   junto. El margen negativo de «Ver todos» compensa el de la última: después
+   de soltarse, queda a 14px del último proyecto. */
+@media (min-width: 769px) {
+    #projects-stack-container > .stage-card { margin-bottom: 32px; }
+    .ver-todos-caja { margin-top: -18px; }
+}
 
 /* PC: el encabezado de la sección queda clavado arriba y las tarjetas se
    apilan debajo de él (las medidas las calcula app.js, medidasApilado). */
@@ -482,7 +489,6 @@ body.light-theme .hero-grid-floor { opacity: 0.18; }
     .portfolio-header .section-tag { margin-bottom: 4px; }
 }
 .projects-stack-wrapper #projects-stack-container { margin-bottom: 0 !important; }
-.ver-todos-caja { margin-top: 14px; }
 
 @media (hover: hover) and (min-width: 1025px) {
     .stage-img-box { transition: transform 0.7s var(--v2-ease), box-shadow 0.7s ease; transform: perspective(1200px) rotateY(-6deg) rotateX(3deg); }
