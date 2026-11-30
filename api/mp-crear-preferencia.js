@@ -100,25 +100,21 @@ export default async function handler(req, res) {
       return json(res, 403, { error: "Este proyecto se paga por transferencia. Escribime si necesitás otra opción." });
     }
 
-    // 2. El pago tiene que existir y estar pendiente. Esto evita cobrar dos
-    //    veces lo mismo si el cliente deja la pestaña abierta y vuelve a
-    //    apretar el botón después de haber pagado.
-    //
-    //    Con cuotas y extras puede haber VARIAS filas del mismo tipo: se toma
-    //    la más vieja que siga sin pagar, igual que portal_subir_comprobante().
-    //    El cliente nunca elige cuál: siempre se paga en orden.
-    const { data: filas, error: errPago } = await db
-      .from("payments")
-      .select("id, kind, amount_usd, status, concepto, cuotas_mp")
-      .eq("client_id", cliente.id)
-      .eq("kind", kind)
-      .order("created_at", { ascending: true });
+    // 2. ¿Qué cobro toca pagar? Lo decide la base, con la MISMA regla que usa
+    //    el portal al subir un comprobante (cobro_a_pagar, migración 21): el
+    //    más viejo de ese tipo que siga sin pagar. Antes esta regla estaba
+    //    copiada acá en JavaScript y en SQL; si una cambiaba y la otra no, el
+    //    cliente podía pagar el cobro equivocado.
+    const { data: cobro, error: errPago } = await db.rpc("cobro_a_pagar", {
+      p_client_id: cliente.id,
+      p_kind: kind,
+    });
 
     if (errPago) throw errPago;
-    if (!filas || filas.length === 0) return json(res, 404, { error: "Ese pago todavía no está habilitado." });
+    if (cobro?.estado === "pagado") return json(res, 409, { error: "Este pago ya figura como abonado." });
+    if (cobro?.estado !== "pendiente" || !cobro.pago) return json(res, 404, { error: "Ese pago todavía no está habilitado." });
 
-    const pago = filas.find((f) => f.status !== "pagado");
-    if (!pago) return json(res, 409, { error: "Este pago ya figura como abonado." });
+    const pago = cobro.pago;
 
     // 3. El monto sale de la base, jamás del body. Ver la nota de arriba.
     const montoUsd = Number(pago.amount_usd);

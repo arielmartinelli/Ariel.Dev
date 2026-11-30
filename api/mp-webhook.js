@@ -209,22 +209,10 @@ export default async function handler(req, res) {
 
     if (errUpdate) throw errUpdate;
 
-    // Al acreditarse el saldo final, el proyecto pasa a finalizado. Se hace
-    // acá y no en el navegador porque este es el único punto que sabe, con
-    // certeza verificada contra Mercado Pago, que el dinero entró.
-    // (El trigger de la base ya hace lo mismo para cualquier tipo de cobro;
-    // esto queda como respaldo para el saldo.)
-    if (kind === "saldo") {
-      const { data: pendientes } = await db
-        .from("payments")
-        .select("id")
-        .eq("client_id", clientId)
-        .neq("status", "pagado");
-
-      if (!pendientes || pendientes.length === 0) {
-        await db.from("clients").update({ status: "finalizado" }).eq("id", clientId);
-      }
-    }
+    // El paso a 'finalizado' NO se hace acá: lo hace la base, en el trigger
+    // avanzar_por_pago, cuando este UPDATE deja todo saldado (todo_saldado,
+    // migración 21). Antes esta función tenía su propia copia de esa regla y
+    // podía finalizar un proyecto que no estaba en la etapa de saldo.
 
     console.log(`Pago acreditado: ${kind} del cliente ${clientId} (MP ${dataId}).`);
     return json(res, 200, { ok: true });
