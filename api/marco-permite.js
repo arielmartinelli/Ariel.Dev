@@ -51,20 +51,75 @@ function urlUsable(crudo) {
 
   /* Nada de direcciones internas. Sin esto, cualquiera podría pedirle a
      nuestro servidor que golpee la red privada del hosting y contarnos qué
-     encontró, usando esta función como puente (SSRF). */
-  const h = u.hostname.toLowerCase();
+     encontró, usando esta función como puente (SSRF).
+     OJO: en una URL, IPv6 viene ENTRE CORCHETES ("[::1]"); antes se comparaba
+     sin sacarlos y "[::1]" pasaba el filtro (auditoría 2026-11, R3). */
+  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   const privada =
     h === "localhost" ||
-    h === "::1" ||
+    h.endsWith(".localhost") ||
     h.endsWith(".local") ||
     h.endsWith(".internal") ||
-    /^(127|10)\./.test(h) ||
+    /^(0|10|127)\./.test(h) ||
     /^192\.168\./.test(h) ||
     /^169\.254\./.test(h) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+    /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) ||   // 100.64.0.0/10
+    h.includes(":");   // cualquier IPv6 literal (::1, fc00::, fe80::, ::ffff:127.0.0.1…)
   if (privada) return null;
 
   return u;
+}
+
+/* --------------------------------------------------------------------------
+   Lista blanca: solo se consultan los dominios de TUS proyectos.
+   Antes la función aceptaba cualquier URL de internet; ahora el primer pedido
+   tiene que ir a un dominio que esté en projects.demo_url. Se lee con la clave
+   pública (projects es de lectura pública) y se guarda 10 minutos.
+   -------------------------------------------------------------------------- */
+let cacheHosts = { hosts: null, ts: 0 };
+
+async function hostsPermitidos() {
+  if (cacheHosts.hosts && Date.now() - cacheHosts.ts < 10 * 60 * 1000) return cacheHosts.hosts;
+  const base = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const clave = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!base || !clave) return new Set();
+  try {
+    const r = await fetch(`${base}/rest/v1/projects?select=demo_url`, {
+      headers: { apikey: clave, Authorization: `Bearer ${clave}` },
+    });
+    if (!r.ok) return cacheHosts.hosts || new Set();
+    const filas = await r.json();
+    const hosts = new Set();
+    for (const f of filas) {
+      try { hosts.add(new URL(f.demo_url).hostname.toLowerCase()); } catch { /* url rota: se ignora */ }
+    }
+    cacheHosts = { hosts, ts: Date.now() };
+    return hosts;
+  } catch {
+    return cacheHosts.hosts || new Set();
+  }
+}
+
+/* Redirecciones a mano: se valida CADA salto con urlUsable. Con
+   `redirect: "follow"` un sitio permitido podía redirigir a una IP interna y
+   el filtro no se enteraba. */
+async function pedirSiguiendo(url, metodo, signal) {
+  let actual = url;
+  for (let salto = 0; salto < 5; salto++) {
+    const r = await fetch(actual.href, {
+      method: metodo,
+      redirect: "manual",
+      signal,
+      headers: { "User-Agent": "ArielDev-PreviewCheck/1.0" },
+    });
+    if (r.status < 300 || r.status >= 400) return r;
+    const destino = r.headers.get("location");
+    const siguiente = destino ? urlUsable(new URL(destino, actual).href) : null;
+    if (!siguiente) return null;
+    actual = siguiente;
+  }
+  return null;
 }
 
 /** ¿La política de este sitio nos deja mostrarlo? */
@@ -102,29 +157,29 @@ export default async function handler(req, res) {
     return res.end(JSON.stringify({ vivo: false, motivo: "url-no-usable" }));
   }
 
+  if (!(await hostsPermitidos()).has(destino.hostname.toLowerCase())) {
+    res.statusCode = 200;
+    return res.end(JSON.stringify({ vivo: false, motivo: "no-es-un-proyecto" }));
+  }
+
   const corte = AbortController ? new AbortController() : null;
   const reloj = corte ? setTimeout(() => corte.abort(), TIEMPO_LIMITE_MS) : null;
 
   try {
     /* HEAD primero: alcanza para leer las cabeceras y no baja el cuerpo.
        Algunos servidores no lo soportan y contestan 405; ahí se reintenta
-       con GET. `redirect: follow` importa: varios de estos demos redirigen
-       a su dominio propio y la cabecera que vale es la del destino. */
-    let r = await fetch(destino.href, {
-      method: "HEAD",
-      redirect: "follow",
-      signal: corte?.signal,
-      headers: { "User-Agent": "ArielDev-PreviewCheck/1.0" },
-    });
-    if (r.status === 405 || r.status === 501) {
-      r = await fetch(destino.href, {
-        method: "GET",
-        redirect: "follow",
-        signal: corte?.signal,
-        headers: { "User-Agent": "ArielDev-PreviewCheck/1.0" },
-      });
+       con GET. Las redirecciones se siguen (varios demos redirigen a su
+       dominio propio y la cabecera que vale es la del destino), pero de a
+       una y validando cada salto: ver pedirSiguiendo. */
+    let r = await pedirSiguiendo(destino, "HEAD", corte?.signal);
+    if (r && (r.status === 405 || r.status === 501)) {
+      r = await pedirSiguiendo(destino, "GET", corte?.signal);
     }
 
+    if (!r) {
+      res.statusCode = 200;
+      return res.end(JSON.stringify({ vivo: false, motivo: "redireccion-no-permitida" }));
+    }
     if (!r.ok) {
       res.statusCode = 200;
       return res.end(JSON.stringify({ vivo: false, motivo: `http-${r.status}` }));

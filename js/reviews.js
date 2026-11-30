@@ -121,21 +121,24 @@ export async function guardarResena({ client_name, project_name, company_url, ra
     company_url: String(company_url || "").trim() || null,
     rating: Math.max(1, Math.min(5, Number(rating) || 5)),
     comment: String(comment || "").trim(),
-    is_published: true,
+    // Entra oculta: la publica Ariel desde el panel (migración 19).
+    is_published: false,
   };
 
   if (!fila.client_name || fila.comment.length < 2) {
     return { ok: false, error: "Falta tu nombre o el comentario." };
   }
 
-  const { data, error } = await supabase.from("reviews").insert([fila]).select();
+  // Sin .select(): el visitante ya no puede leer reseñas ocultas, y pedir la
+  // fila de vuelta haría fallar el insert.
+  const { error } = await supabase.from("reviews").insert([fila]);
 
   if (error) {
     console.error("No se pudo guardar la reseña:", error.message);
     return { ok: false, error: mensajeReseña(error) };
   }
 
-  return { ok: true, resena: data?.[0] || fila };
+  return { ok: true, resena: fila };
 }
 
 /** Publicar o despublicar. Solo con sesión: lo exige la policy RLS. */

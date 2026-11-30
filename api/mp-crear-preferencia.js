@@ -58,7 +58,8 @@ export default async function handler(req, res) {
   if (faltantes.length) {
     console.error("Faltan variables de entorno:", faltantes.join(", "));
     return json(res, 503, { 
-      error: `El sistema de pagos no está disponible. Faltan configurar en Vercel: ${faltantes.join(", ")}` 
+      // Sin nombres de variables: eso es información interna (auditoría R4).
+      error: "El sistema de pagos no está disponible en este momento. Escribime por WhatsApp."
     });
   }
 

@@ -24,9 +24,12 @@ export function leerConfig() {
   const faltantes = [];
 
   const cfg = {
+    // La URL es pública: se acepta el nombre con VITE_. Los SECRETOS solo con
+    // su nombre propio, sin VITE_ (ese prefijo los publica) y sin caer a la
+    // clave anónima si faltan (auditoría 2026-11, R4).
     supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
-    serviceRole: process.env.SUPABASE_SERVICE_ROLE || process.env.VITE_SUPABASE_SERVICE_ROLE || process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
-    mpAccessToken: process.env.MP_ACCESS_TOKEN || process.env.VITE_MP_ACCESS_TOKEN,
+    serviceRole: process.env.SUPABASE_SERVICE_ROLE,
+    mpAccessToken: process.env.MP_ACCESS_TOKEN,
     mpWebhookSecret: process.env.MP_WEBHOOK_SECRET,
     siteUrl: process.env.SITE_URL || process.env.VITE_SITE_URL || "",
     usdArsFallback: Number(process.env.USD_ARS_FALLBACK || 1250),
@@ -48,6 +51,26 @@ export function supabaseAdmin(cfg) {
   return createClient(cfg.supabaseUrl, cfg.serviceRole, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+/**
+ * Deja una ALERTA en audit_log (migración 20). Nunca tira error: si la tabla
+ * todavía no existe o la base no responde, el webhook sigue igual — una
+ * alerta perdida es mejor que un pago sin procesar.
+ */
+export async function registrarAlerta(db, motivo, detalle = {}) {
+  try {
+    const { error } = await db.from("audit_log").insert({
+      tabla: "mp-webhook",
+      fila_id: detalle.pago_id ? String(detalle.pago_id) : null,
+      accion: "ALERTA",
+      rol: "service_role",
+      cambios: { motivo, ...detalle },
+    });
+    if (error) console.warn("No se pudo registrar la alerta:", error.message);
+  } catch (e) {
+    console.warn("No se pudo registrar la alerta:", e?.message || e);
+  }
 }
 
 /* ==========================================================================

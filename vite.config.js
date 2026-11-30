@@ -69,10 +69,11 @@ export default defineConfig({
   plugins: [rutasLimpias()],
 
   build: {
-    // Los sourcemaps se generan pero NO se publican: se suben a Vercel para
-    // poder leer un stack trace real, y el navegador solo los pide si alguien
-    // abre DevTools. 'hidden' evita el comentario //# sourceMappingURL, que es
-    // lo que hace que se descarguen solos y expongan el codigo completo.
+    // Los sourcemaps se generan para depurar en local, pero NO se publican:
+    // 'hidden' evita el comentario //# sourceMappingURL y el buildCommand de
+    // vercel.json borra los .map de dist/ antes del deploy. Antes quedaban
+    // subidos y cualquiera podía bajar el código fuente completo con los
+    // comentarios pidiendo <archivo>.js.map (auditoría 2026-11, R8).
     sourcemap: 'hidden',
 
     rollupOptions: {

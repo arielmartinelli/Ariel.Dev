@@ -30,7 +30,7 @@
  */
 
 import {
-  leerConfig, supabaseAdmin, json, validarFirmaMercadoPago, leerBodyCrudo,
+  leerConfig, supabaseAdmin, json, validarFirmaMercadoPago, leerBodyCrudo, registrarAlerta, limitar, ipDe,
 } from "./_lib.js";
 
 export default async function handler(req, res) {
@@ -78,6 +78,12 @@ export default async function handler(req, res) {
 
   if (!firma.ok) {
     console.warn("Webhook rechazado:", firma.motivo);
+    // Una firma inválida es justo lo que haría alguien intentando marcarse
+    // un pago como aprobado: queda registrado (migración 20).
+    // Tope por IP: si no, mandar miles de firmas falsas llenaría el registro.
+    if (limitar(`alerta:${ipDe(req)}`, 5, 60 * 60_000)) await registrarAlerta(supabaseAdmin(cfg), "firma inválida", {
+      detalle: firma.motivo, data_id: String(dataId).slice(0, 64),
+    });
     // 401 y no 200: si de verdad es Mercado Pago, el panel de webhooks lo
     // muestra como fallo y el problema se ve en vez de pasar desapercibido.
     return json(res, 401, { error: "Firma inválida." });
@@ -118,6 +124,13 @@ export default async function handler(req, res) {
     if (errPago) throw errPago;
     if (!pago) return json(res, 200, { ignorado: "pago inexistente" });
 
+    // La referencia tiene que coincidir con la fila (auditoría R5).
+    if (String(pago.client_id) !== clientId || String(pago.kind) !== kind) {
+      console.error(`Referencia ${referencia} no coincide con el pago ${pago.id}.`);
+      await registrarAlerta(db, "referencia no coincide", { pago_id: pago.id, referencia, mp: String(dataId) });
+      return json(res, 200, { ignorado: "referencia no coincide" });
+    }
+
     // ---- Idempotencia ----
     if (pago.status === "pagado" && pago.mp_payment_id === String(dataId)) {
       return json(res, 200, { ok: true, repetido: true });
@@ -141,6 +154,7 @@ export default async function handler(req, res) {
         console.error(
           `Monto no coincide en el pago ${pago.id}: esperado ${esperado} ARS, recibido ${montoAprobado} ARS.`
         );
+        await registrarAlerta(db, "monto no coincide", { pago_id: pago.id, esperado_ars: esperado, recibido_ars: montoAprobado, mp: String(dataId) });
         await db.from("payments")
           .update({ status: "en_proceso", mp_payment_id: String(dataId) })
           .eq("id", pago.id);
@@ -163,11 +177,22 @@ export default async function handler(req, res) {
         console.error(
           `El cobro ${pago.id} cambió de monto: el link era por USD ${usdPreferencia} y hoy es USD ${usdActual}.`
         );
+        await registrarAlerta(db, "monto en USD cambiado", { pago_id: pago.id, usd_link: usdPreferencia, usd_hoy: usdActual, mp: String(dataId) });
         await db.from("payments")
           .update({ status: "en_proceso", mp_payment_id: String(dataId) })
           .eq("id", pago.id);
         return json(res, 200, { ok: true, revisar: "monto en USD cambiado" });
       }
+    }
+
+    // Sin ningún monto contra el cual comparar, no se acredita solo.
+    const hayContraQue = (Number.isFinite(esperado) && esperado > 0)
+      || (Number.isFinite(usdPreferencia) && usdPreferencia > 0 && usdActual > 0);
+    if (!hayContraQue) {
+      console.error(`El cobro ${pago.id} no tiene monto contra el cual comparar: queda en revisión.`);
+      await registrarAlerta(db, "sin monto para comparar", { pago_id: pago.id, mp: String(dataId) });
+      await db.from("payments").update({ status: "en_proceso", mp_payment_id: String(dataId) }).eq("id", pago.id);
+      return json(res, 200, { ok: true, revisar: "sin monto para comparar" });
     }
 
     // ---- Acreditación ----

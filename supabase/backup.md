@@ -1,6 +1,8 @@
 # Backups de la base de datos
 
-Tu contenido del portfolio vive en dos tablas de Supabase. Hoy no tenés ninguna copia fuera de Supabase.
+> **Actualizado en noviembre de 2026** (auditoría de seguridad, R6). Cuando se escribió esta guía la base tenía dos tablas. Hoy tiene lo que más importa del negocio: **clientes, pagos y sus comprobantes, tareas, reseñas y el registro de auditoría**. La opción A (CSV) ya no alcanza: el respaldo de verdad es el **dump completo de la opción B, una vez por mes**.
+
+Tu contenido vive en Supabase. Hoy no tenés ninguna copia fuera de Supabase.
 
 El riesgo ya no es que alguien te borre los datos —las policies RLS lo cubren— sino **un error propio**: un `DELETE` sin `WHERE` en el SQL Editor, un borrado desde el panel, o perder el acceso a la cuenta.
 
@@ -78,7 +80,7 @@ La base no es lo único que perderías:
 |---|---|---|
 | Código | GitHub | Ya versionado |
 | Variables de entorno | Vercel | Anotadas en un gestor de contraseñas |
-| Tablas `projects` y `categories` | Supabase | Este documento |
+| Toda la base: `projects`, `categories`, `clients`, `payments` (con comprobantes), `client_tasks`, `reviews`, `audit_log` | Supabase | Dump completo (opción B) |
 | Usuario admin | Supabase Auth | Se recrea a mano; anotá el email |
 | Dominio | Tu registrador | Verificá que la renovación automática esté activa |
 
@@ -90,8 +92,26 @@ Las variables de entorno son la que más se olvida. Si perdés acceso a Vercel y
 
 | Cuándo | Qué |
 |---|---|
-| Después de cargar proyectos nuevos | Export CSV (opción A) |
-| Cada 3 meses | Dump completo (opción B) |
-| Una vez al año | Probar una restauración real |
+| Una vez por mes, y antes de correr cualquier migración | Dump completo (opción B) |
+| Después de cargar proyectos nuevos | Export CSV (opción A), como extra rápido |
+| Una vez cada 6 meses | Probar una restauración real (ver abajo) |
 
-Para tu volumen de datos, exportar los CSV después de cada carga de proyectos alcanza. Lo importante es que exista una copia fuera de Supabase.
+Guardá los dumps **en dos lugares fuera de Supabase** (por ejemplo, tu compu y un disco o nube personal), nunca dentro del repo: tienen datos de clientes y comprobantes de pago.
+
+### Checklist de la prueba de restauración
+
+1. Crear un proyecto nuevo y gratuito en Supabase (nunca restaurar sobre producción).
+2. `psql "CONNECTION_STRING_DEL_PROYECTO_DE_PRUEBA" -f backup-AAAA-MM-DD.sql`
+3. En el SQL Editor del proyecto de prueba, comparar cantidades con producción:
+   ```sql
+   select 'clients' t, count(*) from clients union all
+   select 'payments', count(*) from payments union all
+   select 'projects', count(*) from projects union all
+   select 'reviews', count(*) from reviews;
+   ```
+4. Abrir un comprobante (`payments.receipt_image`) y ver que se muestre.
+5. Anotar la fecha de la prueba acá abajo y borrar el proyecto de prueba.
+
+| Fecha de la última prueba de restauración | Resultado |
+|---|---|
+| _(todavía ninguna)_ | |
