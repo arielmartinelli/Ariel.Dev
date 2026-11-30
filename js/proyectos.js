@@ -24,8 +24,9 @@
  */
 
 import { getProjects, getCategories } from "./projects.js";
-import { escapeHtml, safeUrl, LIMITS } from "./security.js";
-import { pantallaViva, activarVistasVivas } from "./vista-viva.js";
+import { escapeHtml } from "./security.js";
+import { activarVistasVivas } from "./vista-viva.js";
+import { tarjetaGrilla, tarjetaGrillaEsqueleto } from "./tarjeta-proyecto.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -68,15 +69,7 @@ const etiquetaCategoria = (id) =>
  * Si la URL no es válida devuelve cadena vacía y la barra queda sin texto,
  * que es mejor que mostrar "#" o "undefined".
  */
-function dominioDe(url) {
-  try {
-    const u = new URL(String(url));
-    if (!/^https?:$/.test(u.protocol)) return "";
-    return u.hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
+// dominioDe vive en tarjeta-proyecto.js (lo usa también la home).
 
 /** Los que se ven con el filtro puesto. */
 const visibles = () =>
@@ -145,36 +138,8 @@ function pintarFiltros() {
  * Si algún día cambia el alto de la tarjeta real, este sigue igual solo,
  * porque no lo sabe: lo hereda.
  */
-function tarjetaFantasma(destacada = false) {
-  return `
-    <div class="pcard${destacada ? " pcard-destacada" : ""}" data-esqueleto aria-hidden="true">
-      <div class="pcard-img-box">
-        <div class="marco-nav">
-          <div class="marco-nav-barra">
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-url hueso">&nbsp;</span>
-          </div>
-          <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-        </div>
-      </div>
-      <div class="pcard-cuerpo">
-        <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-        <p class="pcard-desc hueso-parrafo">
-          <span class="hueso hueso-linea"></span>
-          <span class="hueso hueso-linea"></span>
-          <span class="hueso hueso-linea"></span>
-        </p>
-        <div class="pcard-tags">
-          <span class="hueso hueso-pildora"></span>
-          <span class="hueso hueso-pildora"></span>
-          <span class="hueso hueso-pildora"></span>
-        </div>
-        <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-      </div>
-    </div>`;
-}
+// La tarjeta «cargando» vive en tarjeta-proyecto.js (tarjetaGrillaEsqueleto).
+const tarjetaFantasma = (destacada = false) => tarjetaGrillaEsqueleto(destacada);
 
 /** Cuántas fantasmas se dibujan mientras no sabemos cuántos proyectos hay. */
 const FANTASMAS = 6;
@@ -194,66 +159,8 @@ function pintarFantasmas() {
     (_, i) => tarjetaFantasma(i === 0)).join("");
 }
 
-function tarjeta(p, i, enTodos) {
-  // Todo esto sale de la base y se trata como no confiable: se escapa en
-  // contexto HTML y se validan los esquemas de las URL.
-  const titulo = escapeHtml(p.title);
-  const demo = safeUrl(p.demoUrl);
-  const tieneDemo = demo && demo !== "#";
-
-  const tags = (p.tags || [])
-    .slice(0, LIMITS.TAGS_COUNT)
-    .map((t) => `<span class="tag">${escapeHtml(String(t).trim().slice(0, LIMITS.TAG))}</span>`)
-    .join("");
-
-  // La tarjeta entera es el link cuando hay demo. Un <article> con un link
-  // chiquito adentro obliga a apuntar; así el objetivo táctil es la tarjeta.
-  const destacada = Boolean(p.isFeatured) ? " pcard-destacada" : "";
-
-  /* data-id: FLIP necesita reconocer la MISMA tarjeta antes y después de
-     filtrar para saber de dónde a dónde viaja. Sin un id estable, cada
-     redibujo son tarjetas nuevas y no hay viaje que animar. */
-  const id = escapeHtml(String(p.id));
-
-  const abre = tieneDemo
-    ? `<a class="pcard${destacada}" data-id="${id}" href="${escapeHtml(demo)}" target="_blank" rel="noopener noreferrer">`
-    : `<article class="pcard pcard-sin-demo${destacada}" data-id="${id}">`;
-  const cierra = tieneDemo ? "</a>" : "</article>";
-
-  return `
-    ${abre}
-      <div class="pcard-img-box">
-        <!-- Marco de navegador. Ver .marco-nav en styles.css: va en CSS y no
-             quemado en el .webp para que valga también para los proyectos que
-             subas mañana desde el panel, sin reprocesar nada. -->
-        <div class="marco-nav">
-          <div class="marco-nav-barra" aria-hidden="true">
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-punto"></span>
-            <span class="marco-nav-url">${escapeHtml(dominioDe(p.demoUrl))}</span>
-          </div>
-          <div class="marco-nav-pantalla">
-            ${pantallaViva(demo, titulo, p.id)}
-          </div>
-        </div>
-        <span class="pcard-tag">${escapeHtml(etiquetaCategoria(p.category))}</span>
-      </div>
-      <div class="pcard-cuerpo">
-        <h2 class="pcard-titulo">${titulo}</h2>
-        <p class="pcard-desc">${escapeHtml(p.description || "")}</p>
-        ${tags ? `<div class="pcard-tags">${tags}</div>` : ""}
-        ${tieneDemo ? `
-          <span class="pcard-link">
-            Visitar página
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-            </svg>
-          </span>` : ""}
-      </div>
-    ${cierra}`;
-}
+// La tarjeta vive en tarjeta-proyecto.js: la misma pieza que usa la home.
+const tarjeta = (p) => tarjetaGrilla(p, etiquetaCategoria);
 
 
 /* ==========================================================================
