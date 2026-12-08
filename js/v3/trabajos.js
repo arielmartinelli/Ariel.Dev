@@ -38,10 +38,10 @@ export function tarjeta(p, i) {
   return `${abre}
       <div class="obra-marco">
         <div class="obra-barra"><i></i><i></i><i></i><span>${escapeHtml(dominioDe(url))}</span></div>
-        <div class="obra-pc"><img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}"></div>
+        <div class="obra-pc"><img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(url, "pc")) : ""}"></div>
       </div>
       <div class="obra-tel"><div class="obra-pantalla">
-        <img src="/images/movil/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" draggable="false">
+        <img src="/images/movil/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(url, "movil")) : ""}" draggable="false">
       </div></div>
       <div class="obra-datos">
         <span class="mono">${String(i + 1).padStart(2, "0")}</span>
@@ -52,15 +52,37 @@ export function tarjeta(p, i) {
     ${tieneLink ? "</a>" : "</article>"}`;
 }
 
-/** Sin captura: la inicial del proyecto en vez de una imagen rota. */
+/**
+ * Captura sacada en el momento por un servicio externo. Es el respaldo para
+ * un proyecto recién cargado desde el panel, que todavía no tiene su archivo
+ * en public/images/pc|movil: así no queda la inicial hasta el próximo
+ * deploy. Las capturas propias siguen siendo las primeras (cargan rápido y
+ * no dependen de nadie).
+ */
+function capturaRemota(url, tipo) {
+  const base = "https://image.thum.io/get/noanimate/";
+  return tipo === "pc"
+    ? `${base}width/1440/crop/900/viewportWidth/1440/${url}`
+    : `${base}width/780/crop/1688/viewportWidth/390/${url}`;
+}
+
+/** Sin captura: primero la remota y, si tampoco hay, la inicial del proyecto. */
 export function inicialSiFalta(raiz) {
   raiz.querySelectorAll("img[data-inicial]").forEach((img) => {
-    img.addEventListener("error", () => {
+    const alFallar = () => {
+      const respaldo = img.dataset.respaldo;
+      if (respaldo) {
+        delete img.dataset.respaldo;
+        img.addEventListener("error", alFallar, { once: true });
+        img.src = respaldo;
+        return;
+      }
       const div = document.createElement("div");
       div.className = "obra-inicial";
       div.textContent = img.dataset.inicial;
       img.replaceWith(div);
-    }, { once: true });
+    };
+    img.addEventListener("error", alFallar, { once: true });
   });
 }
 
@@ -68,7 +90,10 @@ export function pintarTrabajos(proyectos) {
   const pista = document.getElementById("trabajos-pista");
   const cuenta = document.getElementById("trabajos-cuenta");
   if (!pista) return;
-  const lista = proyectos.slice(0, EN_PORTADA);
+  // Primero los marcados «en la portada» desde el panel, en el orden de la
+  // lista; si son menos de 5, se completa con los siguientes.
+  const marcados = proyectos.filter((p) => p.isFeatured);
+  const lista = [...marcados, ...proyectos.filter((p) => !p.isFeatured)].slice(0, EN_PORTADA);
   const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
     <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">

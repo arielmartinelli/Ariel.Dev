@@ -90,6 +90,7 @@ async function guardarProyecto(e) {
   }
 
   const isFeatured = $("proj-featured") ? $("proj-featured").checked : false;
+  if (isFeatured && !(await hayLugarEnPortada(editando))) return;
   const datos = { title, description, category, tags, demoUrl, isFeatured };
 
   boton.disabled = true;
@@ -278,7 +279,7 @@ async function pintarProyectos({ forzar = true } = {}) {
     meta.innerHTML = `
       <div class="admin-proyecto-nombre">
         ${escapeHtml(p.title)}
-        ${p.isFeatured ? `<span class="admin-badge-destacado">${ico("estrella", "pico pico-sm", { relleno: true })} Grande</span>` : ""}
+        ${p.isFeatured ? `<span class="admin-badge-destacado">${ico("estrella", "pico pico-sm", { relleno: true })} Portada</span>` : ""}
       </div>
       <div class="admin-proyecto-cat">${escapeHtml(etiquetaCategoria(p.category))}</div>`;
 
@@ -303,8 +304,8 @@ async function pintarProyectos({ forzar = true } = {}) {
     const destacar = document.createElement("button");
     destacar.type = "button";
     destacar.className = `admin-icon-btn destacar ${p.isFeatured ? "activo" : ""}`;
-    destacar.title = p.isFeatured ? "Quitar destaque (Vista normal)" : "Destacar en portfolio (Vista grande)";
-    destacar.setAttribute("aria-label", p.isFeatured ? "Quitar destaque" : "Destacar en portfolio");
+    destacar.title = p.isFeatured ? "Sacar de la portada" : "Mostrar en la portada (máx. 5)";
+    destacar.setAttribute("aria-label", p.isFeatured ? `Sacar ${p.title} de la portada` : `Mostrar ${p.title} en la portada`);
     destacar.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="${p.isFeatured ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
     destacar.addEventListener("click", () => toggleDestacado(p));
 
@@ -331,12 +332,34 @@ async function pintarProyectos({ forzar = true } = {}) {
   });
 }
 
+/* ==========================================================================
+   Portada: los 5 trabajos de la home
+   La columna is_featured antes marcaba la «tarjeta grande» del diseño viejo.
+   El v3 no tiene tarjetas grandes, así que ahora dice cuáles van en la home
+   (la rueda del celular y la fila de la PC). Si marcás menos de 5, la home
+   completa con los siguientes según el orden de la lista.
+   ========================================================================== */
+const MAX_PORTADA = 5;
+
+async function hayLugarEnPortada(idActual = null) {
+  const lista = await getProjects();
+  const marcados = lista.filter((p) => p.isFeatured && p.id !== idActual);
+  if (marcados.length < MAX_PORTADA) return true;
+  avisar(
+    "La portada ya tiene 5",
+    `Ya están ${marcados.map((p) => p.title).join(", ")}. Sacá uno de la portada (la estrella) antes de sumar otro.`,
+    "warning"
+  );
+  return false;
+}
+
 async function toggleDestacado(proyecto) {
   const nuevoEstado = !proyecto.isFeatured;
+  if (nuevoEstado && !(await hayLugarEnPortada(proyecto.id))) return;
   const res = await updateProject({ ...proyecto, isFeatured: nuevoEstado });
   await refrescarPortfolio({ forzar: false });
   if (!res.ok) {
-    avisar("No se pudo cambiar el destaque", res.error || "Intentá de nuevo.", "error");
+    avisar("No se pudo cambiar la portada", res.error || "Intentá de nuevo.", "error");
     return;
   }
 
@@ -350,16 +373,16 @@ async function toggleDestacado(proyecto) {
      moverOrden(), acá al lado, ya miraba `persistido`. Esta no. */
   if (!res.persistido) {
     avisar(
-      "El destaque quedó solo en este navegador",
-      `${res.error || "No se pudo guardar en el servidor."} En la página pública la tarjeta va a seguir viéndose normal.`,
+      "El cambio quedó solo en este navegador",
+      `${res.error || "No se pudo guardar en el servidor."} En la página pública la portada va a seguir igual.`,
       "warning"
     );
     return;
   }
 
   anunciar(nuevoEstado
-    ? `"${proyecto.title}" se marcó como Tarjeta Grande.`
-    : `"${proyecto.title}" volvió a Vista Normal.`);
+    ? `"${proyecto.title}" ahora se muestra en la portada.`
+    : `"${proyecto.title}" salió de la portada.`);
 }
 
 async function moverOrden(proyectos, fromIndex, toIndex) {
