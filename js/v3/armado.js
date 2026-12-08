@@ -54,13 +54,16 @@ export function iniciarArmado() {
     const cel = esCelular();
     // Celular: no hay código. La página entra en blanco desde abajo apenas
     // llega la sección (primer 12 % del recorrido) y después se arma por
-    // pasos. En PC sube más despacio y va tapando el código.
+    // pasos. En PC sube más despacio y va tapando el código; los 4 pasos
+    // ocupan el 72 % del recorrido y en el resto (con la sección todavía
+    // fija) el código se va y la página terminada toma su lugar, más grande.
     const vacia = cel && p < 0.14;
-    const q = cel ? Math.max(0, (p - 0.14) / 0.86) : p;
-    const escritas = Math.round(Math.min(1, p * 1.15) * lineas.length);
+    const q = cel ? Math.max(0, (p - 0.14) / 0.86) : Math.min(1, p / 0.72);
+    seccion.classList.toggle("armado-final", !cel && p > 0.8);
+    const escritas = Math.round(Math.min(1, q * 1.15) * lineas.length);
     lineas.forEach((li, i) => {
       li.classList.toggle("escrita", i < escritas);
-      li.classList.toggle("cursor", i === escritas - 1 && p < 0.98);
+      li.classList.toggle("cursor", i === escritas - 1 && q < 0.98);
     });
     const etapa = q < 0.25 ? 0 : q < 0.5 ? 1 : q < 0.75 ? 2 : 3;
     vista.toggleAttribute("data-vacia", vacia);
@@ -68,7 +71,7 @@ export function iniciarArmado() {
     pasos.forEach((li, i) => li.classList.toggle("activo", i === etapa));
     // La página sube desde abajo y va tapando el código; el código se
     // aleja un poco. (PC y celular; el CSS decide cuánto recorre.)
-    const sube = cel ? Math.max(0, Math.min(1, p / 0.12)) : Math.max(0, Math.min(1, (p - 0.05) / 0.7));
+    const sube = cel ? Math.max(0, Math.min(1, p / 0.12)) : Math.max(0, Math.min(1, (q - 0.05) / 0.75));
     const e = 1 - Math.pow(1 - sube, 3);
     seccion.style.setProperty("--ep", e.toFixed(3));
     // Barrita de progreso de cada paso

@@ -334,7 +334,23 @@ ul, ol { list-style: none; }
 /* ==========================================================================
    DEL CÓDIGO A LA PANTALLA — escena fija que se arma con el scroll
    ========================================================================== */
-.armado { height: 190vh; }
+.armado { height: 260vh; }
+/* Final (PC): el código se va y la página terminada se agranda, se
+   endereza y ocupa su lugar. La sección sigue fija mientras pasa. */
+@media (min-width: 861px) {
+  .vista { transition: width .9s var(--ease-out), right .9s var(--ease-out), bottom .9s var(--ease-out), transform .9s var(--ease-out), box-shadow .9s ease; }
+  .editor { transition: opacity .6s ease, transform .9s var(--ease-out), filter .6s ease; }
+  .armado-final .editor { opacity: 0; transform: scale(.94) translateY(-20px); filter: blur(4px); }
+  .armado-final .vista { width: 100%; right: 0; bottom: 50%; transform: translateY(50%); box-shadow: 0 50px 90px -40px rgba(14, 14, 12, .5); }
+  /* la letra también crece con la página */
+  .vista-cuerpo :is(.vista-logo, .vista-links i, .vista-k, .vista-h, .vista-p, .vista-btn) { transition: color .5s ease, border-color .5s ease, background .5s ease, font-size .9s var(--ease-out), padding .9s var(--ease-out); }
+  .armado-final .vista-h { font-size: clamp(30px, 3.2vw, 50px); }
+  .armado-final .vista-p { font-size: 15px; }
+  .armado-final .vista-k { font-size: 11px; }
+  .armado-final .vista-btn { font-size: 14px; padding: 11px 20px; }
+  .armado-final .vista-logo { font-size: 16px; }
+  .armado-final .vista-links i { font-size: 12px; }
+}
 .armado-fijo {
   position: sticky; top: 0;
   height: 100svh;
