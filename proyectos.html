@@ -2,309 +2,94 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Proyectos | Ariel.Dev — Desarrollo Web Freelance Córdoba</title>
-    <meta name="description" content="Todos los trabajos de Ariel.Dev: landing pages, tiendas online, portfolios e invitaciones digitales desarrollados a medida en Córdoba, Argentina.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Proyectos | Ariel.Dev — Desarrollo web en Córdoba</title>
+    <meta name="description" content="Todos los trabajos de Ariel.Dev: landing pages, tiendas online y sistemas a medida hechos en Córdoba, Argentina.">
+    <meta name="author" content="Ariel Martinelli">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://arieldev.com/proyectos">
-
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ariel.Dev">
+    <meta property="og:locale" content="es_AR">
     <meta property="og:title" content="Proyectos | Ariel.Dev">
-    <meta property="og:description" content="Todos los trabajos: landing pages, tiendas online, portfolios e invitaciones digitales.">
+    <meta property="og:description" content="Todos los trabajos de Ariel.Dev: landing pages, tiendas online y sistemas a medida hechos en Córdoba, Argentina.">
     <meta property="og:url" content="https://arieldev.com/proyectos">
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
+    <meta property="og:image" content="https://arieldev.com/images/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    <meta name="theme-color" content="#eeebe3">
     <link rel="preconnect" href="https://wnbgmltynsdpmnlpsceh.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="https://wnbgmltynsdpmnlpsceh.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="/css/styles.css">
-
-    <!--
-      El tema se aplica ANTES de pintar nada, en un script bloqueante y chico.
-      Si se dejara para el módulo (que es defer), la página arrancaría en
-      oscuro y saltaría a claro una vez cargado el JS: el "flash" blanco que
-      se ve al entrar. Esto es de las pocas veces que un script bloqueante en
-      el <head> es lo correcto.
-    -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("theme") || "dark";
-          document.documentElement.dataset.temaInicial = t;
-        } catch (e) { /* almacenamiento bloqueado: queda el oscuro por defecto */ }
-      })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/v3.css">
 </head>
-<body class="dark-theme">
+<body>
+  <a class="sr-only" href="#principal">Saltar al contenido</a>
 
-    <a href="#listado" class="skip-link">Ir a los proyectos</a>
+  <header class="cabecera">
+    <a href="/" class="marca" aria-label="Ariel.Dev, inicio"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="/#trabajos">Trabajos</a>
+      <a href="/#servicios">Servicios</a>
+      <a href="/#proceso">Proceso</a>
+      <a href="/proyectos">Proyectos</a>
+      <a href="/#contacto">Contacto</a>
+    </nav>
+    <button class="boton-menu" id="abrir-menu" aria-expanded="false" aria-controls="menu-movil">Menú</button>
+  </header>
 
-    <div class="bg-gradient-shapes" aria-hidden="true">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
+  <div class="menu-movil" id="menu-movil" aria-hidden="true">
+    <div class="menu-movil-top">
+      <span class="marca"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></span>
+      <button class="boton-menu" id="cerrar-menu" style="display:inline-flex">Cerrar</button>
     </div>
+    <nav aria-label="Menú">
+      <a href="/#trabajos"><span class="mono">01</span>Trabajos</a>
+      <a href="/#servicios"><span class="mono">02</span>Servicios</a>
+      <a href="/#proceso"><span class="mono">03</span>Proceso</a>
+      <a href="/proyectos"><span class="mono">04</span>Proyectos</a>
+      <a href="/#contacto"><span class="mono">05</span>Contacto</a>
+    </nav>
+    <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
+  </div>
 
-    <header class="header">
-        <div class="header-container">
-            <a href="/" class="logo">
-                <span class="logo-accent">&lt;</span>Ariel<span class="logo-accent">.Dev /&gt;</span>
-            </a>
+  <main id="principal" class="pagina">
+    <div class="envoltura pagina-cabeza">
+      <a class="volver" href="/">← Inicio</a>
+      <h1 class="pagina-titulo" style="margin-top:22px">Proyectos</h1>
+      <p class="pagina-bajada">Todas las páginas que hice, con el link para verlas funcionando. Filtrá por tipo para ver lo que más se parece a lo que necesitás.</p>
+    </div>
+    <div class="capa">
+    <section class="envoltura" aria-label="Listado de proyectos">
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div>
+      <div class="archivo-grilla" id="listado" data-proyectos="todos" aria-busy="true"></div>
+    </section>
 
-            <nav class="nav-menu">
-                <a href="/" class="nav-link">Inicio</a>
-                <a href="/proyectos" class="nav-link active" aria-current="page">Proyectos</a>
-                <a href="/#contacto" class="nav-link">Contacto</a>
-            </nav>
-
-            <div class="header-actions">
-                <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
-                <a href="https://wa.me/543516121498?text=Hola%20Ariel%21%20Vi%20tu%20portfolio%20y%20quiero%20pedirte%20un%20presupuesto%20para%20mi%20proyecto." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hide-mobile">Pedir presupuesto</a>
-            </div>
+    <section class="tinta cierre" aria-labelledby="cierre-titulo">
+      <div class="envoltura">
+        <span class="mono seccion-num">Contacto</span>
+        <h2 id="cierre-titulo" style="margin-top:18px">¿Querés una <span class="acento">así?</span></h2>
+        <p>Contame qué hace tu negocio y te muestro una primera versión, sin costo.</p>
+        <div class="pagina-acciones">
+          <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="boton boton-borde" href="mailto:ariel.martinelli.dev@gmail.com">Correo</a>
         </div>
-    </header>
+      </div>
+      <footer class="pie mono">
+        <span>© 2026 Ariel.Dev · Córdoba, Argentina</span>
+        <span class="pie-links">
+          <a href="/">Inicio</a>
+          <a href="/proyectos">Proyectos</a>
+          <a href="/resena">Dejar una reseña</a>
+        </span>
+      </footer>
+    </section>
+    </div>
+  </main>
 
-    <main class="proyectos-main">
-        <div class="container">
-
-            <a href="/#portfolio" class="volver-link">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
-                </svg>
-                Volver al inicio
-            </a>
-
-            <div class="section-header proyectos-header">
-                <span class="section-tag">Mis Trabajos</span>
-                <h1 class="section-title">Todos los proyectos</h1>
-                <!-- Reserva el alto del texto que viene: en celular ocupa dos
-                     renglones, y pasar de vacío a la frase completa movía todo
-                     lo de abajo. El texto del hueso es invisible pero mide. -->
-                <p class="section-desc" id="proyectos-conteo" aria-busy="true"></p>
-            </div>
-
-            <!--
-              role="group" y no "radiogroup": son botones que filtran una
-              lista, no una elección que se envía en un formulario.
-            -->
-            <!--
-              La barra de filtros nace CON fantasmas, no vacía. Vacía mide 0 y
-              al llenarla con los botones empujaba la grilla hacia abajo: era
-              la causa del 0.034 de CLS en escritorio y del 0.088 en celular.
-              Los fantasmas usan .filter-btn, así que miden lo mismo que los
-              botones de verdad.
-            -->
-            <div class="filter-wrapper proyectos-filtros" id="filter-wrapper"
-                 role="group" aria-label="Filtrar proyectos por categoría" aria-busy="true">
-                <span class="filter-btn" data-esqueleto aria-hidden="true"><span class="hueso">Todos</span></span>
-                <span class="filter-btn" data-esqueleto aria-hidden="true"><span class="hueso">Landing Page</span></span>
-                <span class="filter-btn" data-esqueleto aria-hidden="true"><span class="hueso">E-Commerce</span></span>
-                <span class="filter-btn" data-esqueleto aria-hidden="true"><span class="hueso">Portfolio</span></span>
-                <span class="filter-btn" data-esqueleto aria-hidden="true"><span class="hueso">Custom App</span></span>
-            </div>
-
-            <!--
-              Las tarjetas fantasma van en el HTML, no solo en el JS: así se
-              ven en el PRIMER pintado, antes de que el módulo baje y corra.
-              Las dibuja js/proyectos.js (tarjetaFantasma) con estas mismas
-              clases — si cambiás una, cambiá la otra.
-            -->
-                            <!--
-                  Tarjetas fantasma en el PRIMER pintado, antes de que baje el
-                  módulo. Mismas clases que las reales (ver tarjetaFantasma()
-                  en js/proyectos.js): el alto no está estimado acá, lo calcula
-                  el mismo CSS que la tarjeta de verdad.
-                  Son 6 porque es lo que suele haber; js/proyectos.js NO las
-                  vuelve a dibujar si ya están, para no sumar un reacomodo.
-                -->
-                <div class="proyectos-grid con-destacados" id="listado" aria-live="polite" aria-busy="true">
-                    <div class="pcard pcard-destacada" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                    <div class="pcard" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                    <div class="pcard" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                    <div class="pcard" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                    <div class="pcard" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                    <div class="pcard" data-esqueleto aria-hidden="true">
-                        <div class="pcard-img-box">
-                            <div class="marco-nav">
-                                <div class="marco-nav-barra">
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-punto"></span>
-                                    <span class="marco-nav-url hueso">&nbsp;</span>
-                                </div>
-                                <div class="marco-nav-pantalla"><div class="hueso hueso-bloque"></div></div>
-                            </div>
-                        </div>
-                        <div class="pcard-cuerpo">
-                            <h2 class="pcard-titulo"><span class="hueso hueso-titulo">&nbsp;</span></h2>
-                            <p class="pcard-desc hueso-parrafo">
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                                <span class="hueso hueso-linea"></span>
-                            </p>
-                            <div class="pcard-tags">
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                                <span class="hueso hueso-pildora"></span>
-                            </div>
-                            <span class="pcard-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </main>
-
-
-    <footer class="footer">
-        <div class="container footer-content">
-            <p>&copy; 2026 Ariel.Dev. Todos los derechos reservados.</p>
-            <div class="social-links">
-                <a href="https://www.instagram.com/arielmartinelli.dev/" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
-                <a href="/#contacto">Contacto</a>
-            </div>
-        </div>
-    </footer>
-
-    <script type="module" src="/js/proyectos.js"></script>
+  <script type="module" src="/js/v3/interior.js"></script>
 </body>
 </html>

@@ -78,616 +78,243 @@
     <!-- Favicon Moderno Embebido -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
 
-    <!-- Preconnect DB & Fonts -->
+    <meta name="theme-color" content="#eeebe3">
     <link rel="preconnect" href="https://wnbgmltynsdpmnlpsceh.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="https://wnbgmltynsdpmnlpsceh.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-    
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="/css/styles.css">
-    <!-- Rediseño v2: capa encima de styles.css, solo en la home. Si se borra
-         esta línea la página vuelve a verse como antes. -->
-    <link rel="stylesheet" href="/css/v2.css">
-    <meta name="theme-color" content="#070913">
+    <!-- Archivo variable (ancho 62–125 y peso 100–900): el titular cambia de
+         ancho según dónde está el puntero. JetBrains Mono para el código y
+         las etiquetas chicas. -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/v3.css">
 </head>
-<body class="dark-theme">
-    <!-- Pantalla de Carga Inicial (Preloader con Logo Tipeándose) -->
-    <div id="page-loader" class="page-loader">
-        <div class="loader-content">
-            <div class="loader-logo">
-                <span class="loader-logo-accent">&lt;</span><span id="loader-typewriter"></span><span class="loader-logo-accent">/&gt;</span><span class="loader-cursor">|</span>
-            </div>
+<body>
+  <a class="sr-only" href="#principal">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <a href="#inicio" class="marca" aria-label="Ariel.Dev, inicio"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#trabajos">Trabajos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Proceso</a>
+      <a href="/proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="boton-menu" id="abrir-menu" aria-expanded="false" aria-controls="menu-movil">Menú</button>
+  </header>
+
+  <div class="menu-movil" id="menu-movil" aria-hidden="true">
+    <div class="menu-movil-top">
+      <span class="marca"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></span>
+      <button class="boton-menu" id="cerrar-menu" style="display:inline-flex">Cerrar</button>
+    </div>
+    <nav aria-label="Menú">
+      <a href="#trabajos"><span class="mono">01</span>Trabajos</a>
+      <a href="#servicios"><span class="mono">02</span>Servicios</a>
+      <a href="#proceso"><span class="mono">03</span>Proceso</a>
+      <a href="/proyectos"><span class="mono">04</span>Proyectos</a>
+      <a href="#contacto"><span class="mono">05</span>Contacto</a>
+    </nav>
+    <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
+  </div>
+
+  <main id="principal">
+
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="inicio">
+      <canvas class="hero-tinta" id="tinta" aria-hidden="true"></canvas>
+
+      <h1 class="hero-titulo" id="titulo-hero">
+        <span class="revela renglon"><span data-vt>Páginas web</span></span>
+        <span class="revela renglon"><span data-vt>para tu negocio,</span></span>
+        <span class="revela renglon"><span class="acento">listas en 7 días.</span></span>
+      </h1>
+
+      <div class="hero-pie aparece">
+        <p class="hero-bajada">
+          Soy <strong>Ariel Martinelli</strong>. Hago landing pages, tiendas online y sistemas a medida.
+          Mientras trabajo en tu página, tenés un link para ver cómo va y pedirme cambios.
+        </p>
+        <div class="hero-acciones">
+          <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">
+            Contame tu proyecto
+            <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="boton boton-borde" href="#trabajos">Ver trabajos</a>
         </div>
+      </div>
+      <span class="hero-scroll" aria-hidden="true"></span>
+    </section>
+
+    <div class="capa">
+    <!-- ======================== CINTA DE CLIENTES ======================== -->
+    <div class="cinta" aria-label="Algunos clientes">
+      <div class="cinta-pista" id="cinta-pista"></div>
     </div>
 
-    <!-- Scroll Progress Bar -->
-    <div class="scroll-progress" id="scroll-progress"></div>
+    <!-- ========================== CÓMO SE HACE ========================== -->
+    <section class="armado" id="armado" aria-labelledby="armado-titulo">
+      <div class="armado-fijo">
+        <div class="armado-texto">
+          <span class="mono seccion-num">Cómo se hace</span>
+          <h2 class="armado-titulo" id="armado-titulo">Así se arma <span class="acento">una página.</span></h2>
+          <ol class="armado-pasos" id="armado-pasos">
+            <li class="activo"><span><b>Estructura</b>Ordeno qué va en cada parte.</span></li>
+            <li><span><b>Contenido</b>Cargo tus textos y tus fotos.</span></li>
+            <li><span><b>Diseño</b>Los colores y la letra de tu marca.</span></li>
+            <li><span><b>Publicación</b>La subo con tu dominio y queda lista.</span></li>
+          </ol>
+        </div>
 
-    <!-- Animated background gradients -->
-    <div class="bg-gradient-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
-    </div>
+        <div class="armado-codigo">
+          <div class="editor" aria-hidden="true">
+            <div class="editor-barra"><i></i><i></i><i></i><span>index.html</span></div>
+            <ol id="editor-lineas"></ol>
+          </div>
+          <div class="vista" id="vista" data-etapa="0" aria-hidden="true">
+            <div class="vista-barra"><i></i><i></i><i></i><span>lumbre-panaderia.com.ar</span></div>
+            <div class="vista-cuerpo">
+              <div class="vista-nav"><span class="vista-logo"></span><span class="vista-links"><i></i><i></i><i></i></span></div>
+              <div class="vista-hero">
+                <div>
+                  <div class="vista-h">Pan de masa madre, todos los días.</div>
+                  <div class="vista-p">Pedilo antes de las 20 y lo retirás a la mañana.</div>
+                  <div class="vista-btn">Hacer mi pedido</div>
+                </div>
+                <div class="vista-img" id="vista-img"></div>
+              </div>
+              <div></div>
+              <span class="vista-ok">Publicada · lumbre-panaderia.com.ar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Navigation Header -->
-    <header class="header">
-        <div class="header-container">
-            <a href="#" class="logo magnet-target" data-strength="10">
-                <span class="logo-accent">&lt;</span>Ariel<span class="logo-accent">.Dev /&gt;</span>
+    <!-- ============================ TRABAJOS ============================ -->
+    <section class="trabajos tinta" id="trabajos" aria-labelledby="trabajos-titulo">
+      <div class="trabajos-alto" id="trabajos-alto">
+        <div class="trabajos-fijo">
+          <div class="trabajos-cabeza">
+            <h2 class="seccion-titulo" id="trabajos-titulo">Trabajos</h2>
+            <span class="mono trabajos-cuenta" id="trabajos-cuenta"></span>
+          </div>
+          <div class="trabajos-pista" id="trabajos-pista" aria-busy="true"></div>
+          <div class="rueda-pie" id="rueda-pie" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SERVICIOS ============================ -->
+    <section class="seccion envoltura" id="servicios" aria-labelledby="servicios-titulo">
+      <div class="seccion-cabeza sin-num al-ver">
+        <h2 class="seccion-titulo" id="servicios-titulo">Servicios</h2>
+        <p class="seccion-nota">Antes de cobrarte nada, te muestro una primera versión funcionando.</p>
+      </div>
+      <div class="servicios-lista">
+        <a class="servicio al-ver-servicio" href="/ventajas-landing.html">
+          <span class="mono">01</span>
+          <span class="servicio-nombre">Landing pages</span>
+          <span class="servicio-texto">Una página que cuenta qué hacés y hace que la gente te escriba.
+            <ul class="servicio-items"><li>Formularios</li><li>WhatsApp</li><li>Google</li></ul></span>
+          <svg class="servicio-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="servicio al-ver-servicio" href="/ventajas-ecommerce.html">
+          <span class="mono">02</span>
+          <span class="servicio-nombre">Tiendas online</span>
+          <span class="servicio-texto">Catálogo, carrito y cobro con Mercado Pago. Los pedidos te llegan por WhatsApp.
+            <ul class="servicio-items"><li>Mercado Pago</li><li>Stock</li><li>Panel propio</li></ul></span>
+          <svg class="servicio-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="servicio al-ver-servicio" href="/ventajas-portfolio.html">
+          <span class="mono">03</span>
+          <span class="servicio-nombre">Sitios de marca</span>
+          <span class="servicio-texto">Para estudios, profesionales y marcas personales.
+            <ul class="servicio-items"><li>Galerías</li><li>Blog</li><li>Diseño propio</li></ul></span>
+          <svg class="servicio-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="servicio al-ver-servicio" href="/ventajas-desarrollo-medida.html">
+          <span class="mono">04</span>
+          <span class="servicio-nombre">Sistemas a medida</span>
+          <span class="servicio-texto">Turnos, reservas, cotizadores y paneles con usuarios y base de datos.
+            <ul class="servicio-items"><li>Turnos</li><li>Cotizadores</li><li>Paneles</li></ul></span>
+          <svg class="servicio-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- =========================== COMPARATIVA =========================== -->
+    <section class="seccion tinta" id="comparar" aria-labelledby="comparar-titulo">
+      <div class="envoltura comparar-grilla">
+        <div class="comparar-texto al-ver">
+          <span class="mono seccion-num">Antes y después</span>
+          <h2 class="seccion-titulo" id="comparar-titulo">¿Sirve tener <span class="acento">página web?</span></h2>
+          <p>Cambia solo cada pocos segundos, o tocá el botón. Sin página, el que te busca en Google encuentra a otro negocio. Con página, te encuentra a vos y te puede escribir a cualquier hora.</p>
+        </div>
+        <div class="comparar-tarjeta al-ver">
+          <div id="comparativa"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= PROCESO ============================= -->
+    <section class="seccion envoltura" id="proceso" aria-labelledby="proceso-titulo">
+      <div class="seccion-cabeza al-ver">
+        <span class="mono seccion-num">Proceso</span>
+        <h2 class="seccion-titulo" id="proceso-titulo">Cómo trabajo</h2>
+        <p class="seccion-nota">Durante todo el proceso tenés un link para ver el avance.</p>
+      </div>
+      <ol class="proceso-pista" id="proceso-pista">
+        <li class="paso"><span class="paso-num">01</span><h3>Me contás qué necesitás</h3><p>Armo una primera versión y te la muestro funcionando.</p><span class="mono">Sin costo</span></li>
+        <li class="paso"><span class="paso-num">02</span><h3>Elegís cómo pagar</h3><p>Mitad y mitad, o tres cuotas sin interés.</p><span class="mono">Anticipo</span></li>
+        <li class="paso"><span class="paso-num">03</span><h3>Hago la página</h3><p>Me pedís los cambios que quieras desde tu link.</p><span class="mono">3 a 7 días hábiles</span></li>
+        <li class="paso"><span class="paso-num">04</span><h3>Se publica</h3><p>Con una dirección gratis o con tu dominio propio.</p><span class="mono">En línea</span></li>
+      </ol>
+    </section>
+
+    <!-- =========================== MIS CLIENTES =========================== -->
+    <section class="seccion resenas" id="resenas" aria-labelledby="resenas-titulo">
+      <div class="envoltura">
+        <div class="seccion-cabeza al-ver">
+          <span class="mono seccion-num">Reseñas</span>
+          <h2 class="seccion-titulo" id="resenas-titulo">Mis clientes</h2>
+          <div class="resenas-resumen" id="resenas-resumen"></div>
+        </div>
+      </div>
+      <div class="resenas-filas" id="resenas-filas"></div>
+      <div class="resenas-puntos" id="resenas-puntos" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============================= CONTACTO ============================= -->
+    <section class="contacto tinta" id="contacto" aria-labelledby="contacto-titulo">
+      <div class="envoltura">
+        <span class="mono seccion-num">Contacto</span>
+        <h2 class="contacto-grande" id="contacto-titulo"><span data-vt>Hablemos</span><span class="acento">.</span></h2>
+        <div class="contacto-fila">
+          <p>Contame a qué se dedica tu negocio y qué necesitás. Te respondo en el día con una idea y un presupuesto.</p>
+          <div class="contacto-canales">
+            <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">
+              WhatsApp · +54 351 612 1498
+              <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            
-            <nav class="nav-menu" id="nav-menu">
-                <a href="#hero" class="nav-link active">Inicio</a>
-                <a href="#como-trabajamos" class="nav-link">Proceso</a>
-                <a href="#portfolio" class="nav-link">Portfolio</a>
-                <a href="/proyectos" class="nav-link">Proyectos</a>
-                <a href="#contacto" class="nav-link">Contacto</a>
-            </nav>
-
-            <div class="header-actions">
-                <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema">
-                    <!-- Sun Icon (Light Mode) -->
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                    <!-- Moon Icon (Dark Mode) -->
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
-                <a href="https://wa.me/543516121498?text=Hola%20Ariel%21%20Vi%20tu%20portfolio%20y%20quiero%20pedirte%20un%20presupuesto%20para%20mi%20proyecto." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hide-mobile">Pedir presupuesto</a>
-                <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
+            <a class="boton boton-borde" href="mailto:ariel.martinelli.dev@gmail.com">Correo</a>
+            <a class="boton boton-borde" href="https://www.instagram.com/arielmartinelli.dev/" target="_blank" rel="noopener">Instagram</a>
+          </div>
         </div>
-    </header>
-
-    <!-- Mobile Drawer Menu -->
-    <div class="mobile-drawer" id="mobile-drawer">
-        <div class="drawer-header">
-            <a href="#" class="logo">
-                <span class="logo-accent">&lt;</span>Ariel<span class="logo-accent">.Dev /&gt;</span>
-            </a>
-            <button class="drawer-close" id="drawer-close" aria-label="Cerrar menú">&times;</button>
-        </div>
-        <nav class="drawer-nav">
-            <a href="#hero" class="drawer-link">Inicio</a>
-            <a href="#como-trabajamos" class="drawer-link">Proceso</a>
-            <a href="#portfolio" class="drawer-link">Portfolio</a>
-            <a href="/proyectos" class="drawer-link">Proyectos</a>
-            <a href="#contacto" class="drawer-link">Contacto</a>
-        </nav>
-        <a href="https://wa.me/543516121498?text=Hola%20Ariel%21%20Vi%20tu%20portfolio%20y%20quiero%20pedirte%20un%20presupuesto%20para%20mi%20proyecto." target="_blank" rel="noopener noreferrer" class="btn btn-primary drawer-cta">Pedir presupuesto por WhatsApp</a>
+      </div>
+      <footer class="pie mono">
+        <span>© 2026 Ariel.Dev · Córdoba, Argentina</span>
+        <span class="pie-links">
+          <a href="/proyectos">Proyectos</a>
+          <a href="/resena">Dejar una reseña</a>
+          <a href="/admin" rel="nofollow">Panel</a>
+        </span>
+      </footer>
+    </section>
     </div>
-    <div class="drawer-overlay" id="drawer-overlay"></div>
+  </main>
 
-    <main>
-        <!-- Hero Section -->
-        <section id="hero" class="hero-section">
-            <!-- Orbe 3D (js/fx.js). Decorativo: aria-hidden y sin foco. -->
-            <canvas id="hero-orb" class="hero-orb" aria-hidden="true"></canvas>
-            <div class="hero-grid-floor" aria-hidden="true"></div>
-            <div class="container hero-container">
-                <div class="hero-content reveal-on-scroll">
-                    <span class="hero-tagline">Desarrollador Web Full Stack / Freelance</span>
-                    <h1 class="hero-title">
-                        Tu negocio merece una web que atraiga <span class="gradient-text">clientes</span>, no solo <span class="gradient-text">visitas</span>.
-                    </h1>
-                    <p class="hero-subtitle">
-                        Diseño páginas web modernas, rápidas y pensadas para convertir visitas en consultas y ventas.
-                    </p>
-                    <div class="hero-actions-group">
-                        <a href="https://wa.me/543516121498?text=Hola%20Ariel%21%20Vi%20tu%20portfolio%20y%20quiero%20pedirte%20un%20presupuesto%20para%20mi%20proyecto." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg magnet-target" data-strength="8">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            Pedir presupuesto
-                        </a>
-                        <a href="#portfolio" class="btn btn-outline btn-lg magnet-target" data-strength="8">
-                            Ver mis trabajos
-                        </a>
-                    </div>
-                </div>
-                <div class="hero-visual reveal-on-scroll">
-                    <div class="visual-glow-card magnet-target" id="hero-code-mockup" data-strength="6" data-padding="120">
-                        <div class="card-inner">
-                            <div class="browser-mockup-header">
-                                <span class="dot red"></span>
-                                <span class="dot yellow"></span>
-                                <span class="dot green"></span>
-                                <div class="mockup-url">arieldev.com/tu-negocio</div>
-                            </div>
-                            <div class="mockup-content">
-                                <!--
-                                  Acá había una caja de código con un objeto de
-                                  JavaScript. Le hablaba a alguien que programa;
-                                  el que entra a pedir una página no programa.
-                                  Ahora muestra lo que sí entiende: visitas,
-                                  consultas y cómo vienen los últimos siete días.
-                                  Lo arma js/panel-demo.js, con datos de ejemplo
-                                  y el cartel que lo aclara.
-                                -->
-                                <div class="panel-demo" id="panel-demo"></div>
-                            </div>
-                        </div>
-                        <!--
-                          Acá flotaban dos chapitas: "Landings de Conversión ·
-                          Carga en < 1s" y "E-Commerce Listos · Carrito y
-                          Pagos". Se fueron.
-
-                          No por gusto: con la caja de código adentro había
-                          aire de sobra y apoyaban sobre nada. El panel de
-                          resultados llena la tarjeta, así que caigan donde
-                          caigan tapan un dato — la de la derecha se comía
-                          justo el cartel de "Vista demostrativa", que es el
-                          único que no se puede tapar.
-
-                          Y lo que decían ya lo dice el panel mejor: la carga
-                          rápida es uno de los cuatro números, y los sellos de
-                          abajo cubren el resto.
-                        -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Cinta de tecnologías. La lista va dos veces para que el bucle no
-             tenga salto; la copia va con aria-hidden. -->
-        <div class="tech-marquee" aria-label="Tecnologías con las que trabajo">
-            <div class="tech-track">
-                <ul class="tech-list">
-                    <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Vite</li><li>Node.js</li><li>Supabase</li><li>Mercado Pago</li><li>Vercel</li><li>SEO</li><li>WhatsApp API</li>
-                </ul>
-                <ul class="tech-list" aria-hidden="true">
-                    <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Vite</li><li>Node.js</li><li>Supabase</li><li>Mercado Pago</li><li>Vercel</li><li>SEO</li><li>WhatsApp API</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Stats Section -->
-        <section class="stats-section">
-            <div class="container stats-container">
-                <!--
-                  El signo y el símbolo los declara el HTML (data-prefijo /
-                  data-sufijo) y no los adivina el JavaScript.
-                  Antes el contador miraba si el texto de al lado tenía un "%"
-                  para decidir si poner "%" o "+", y lo pegaba siempre DESPUES
-                  del número: salía "4+ Años". Se dice "+4 años", y el porciento
-                  va pegado al número, no suelto en el rótulo.
-                -->
-                <div class="stat-item reveal-on-scroll">
-                    <div class="stat-number" data-target="4" data-prefijo="+">0</div>
-                    <div class="stat-label">Años de experiencia</div>
-                </div>
-                <div class="stat-item reveal-on-scroll">
-                    <div class="stat-number" data-target="25" data-prefijo="+">0</div>
-                    <div class="stat-label">Proyectos entregados</div>
-                </div>
-                <div class="stat-item reveal-on-scroll">
-                    <div class="stat-number" data-target="100" data-sufijo="%">0</div>
-                    <div class="stat-label">Clientes satisfechos</div>
-                </div>
-                <!-- Este no es un número que suba: es un plazo. Se muestra tal
-                     cual, sin contador. -->
-                <div class="stat-item reveal-on-scroll">
-                    <div class="stat-number">3 a 7</div>
-                    <div class="stat-label">Días hábiles de entrega</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Beneficios de Tener Section -->
-        <section id="beneficios-de-tener" class="beneficios-tener-section">
-            <div class="container text-center">
-                <div class="section-header text-center">
-                    <span class="section-tag">Análisis Estratégico</span>
-                    <h2 class="section-title">Beneficios de tener tu presencia online</h2>
-                    <p class="section-desc">Selecciona uno de nuestros servicios para ver detalladamente las ventajas y desventajas de tener o no tener cada solución digital.</p>
-                </div>
-                
-                <div class="selector-box glass">
-                    <label for="select-servicio" class="selector-label">¿Qué tipo de proyecto estás considerando?</label>
-                    <div class="selector-controls">
-                        <select id="select-servicio" class="service-dropdown">
-                            <option value="landing">Landing Page de Conversión</option>
-                            <option value="ecommerce">Tienda Online (E-Commerce)</option>
-                            <option value="portfolio">Portfolio Personal / Profesional</option>
-                            <option value="desarrollo-medida">Desarrollo Web a Medida</option>
-                            <option value="invitaciones">Invitación Digital Interactiva</option>
-                        </select>
-                        <a id="btn-ver-ventajas" href="ventajas-landing.html" class="btn btn-primary">
-                            <span>Ver ventajas</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- About / Skills Section -->
-        <section id="about" class="about-section">
-            <div class="container">
-                <div class="section-header text-center">
-                    <span class="section-tag">Mis Servicios</span>
-                    <h2 class="section-title">¿Qué puedo desarrollar para ti?</h2>
-                    <p class="section-desc">Me adapto a tus necesidades comerciales construyendo sitios web modernos con alto rendimiento, accesibilidad y diseño premium.</p>
-                </div>
-
-                <div class="services-grid">
-                    <!-- Service 1 -->
-                    <div class="service-card glass service-card-3d reveal-on-scroll" data-tilt>
-                        <div class="service-card-3d-inner">
-                            <div class="service-icon-box bg-purple-glow">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-icon"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                            </div>
-                            <h3>Landing Pages</h3>
-                            <p>Páginas de aterrizaje de alta velocidad, diseñadas para captar leads o vender un producto estrella directo.</p>
-                            <ul class="service-features">
-                                <li>Formularios integrados</li>
-                                <li>SEO y carga en &lt;1s</li>
-                                <li>Diseño mobile-first</li>
-                            </ul>
-                            <a href="ventajas-landing.html" class="service-link">
-                                Ver ventajas <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Service 2 -->
-                    <div class="service-card glass service-card-3d reveal-on-scroll" data-tilt>
-                        <div class="service-card-3d-inner">
-                            <div class="service-icon-box bg-cyan-glow">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-icon"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                            </div>
-                            <h3>E-Commerce</h3>
-                            <p>Tiendas virtuales auto-gestionables para vender online las 24 horas del día de forma automatizada.</p>
-                            <ul class="service-features">
-                                <li>Mercado Pago / Stripe</li>
-                                <li>Gestor de productos/stock</li>
-                                <li>Avisos por WhatsApp/Email</li>
-                            </ul>
-                            <a href="ventajas-ecommerce.html" class="service-link">
-                                Ver ventajas <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Service 3 -->
-                    <div class="service-card glass service-card-3d reveal-on-scroll" data-tilt>
-                        <div class="service-card-3d-inner">
-                            <div class="service-icon-box bg-pink-glow">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-icon"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                            </div>
-                            <h3>Portfolios / Corporativos</h3>
-                            <p>Sitios web elegantes y modernos para posicionar tu marca personal, empresa o emprendimiento.</p>
-                            <ul class="service-features">
-                                <li>Galerías interactivas</li>
-                                <li>Diseño de marca exclusivo</li>
-                                <li>Sección de blog o noticias</li>
-                            </ul>
-                            <a href="ventajas-portfolio.html" class="service-link">
-                                Ver ventajas <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Service 4 -->
-                    <div class="service-card glass service-card-3d reveal-on-scroll" data-tilt>
-                        <div class="service-card-3d-inner">
-                            <div class="service-icon-box bg-green-glow">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="service-icon"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-                            </div>
-                            <h3>Desarrollo a Medida</h3>
-                            <p>Soluciones a medida para flujos de trabajo específicos: sistemas internos, dashboards y cotizadores.</p>
-                            <ul class="service-features">
-                                <li>Bases de datos seguras</li>
-                                <li>Roles e inicios de sesión</li>
-                                <li>Conexión de APIs externas</li>
-                            </ul>
-                            <a href="ventajas-desarrollo-medida.html" class="service-link">
-                                Ver ventajas <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!--
-          Cómo trabajamos. No es una lista inventada para llenar: son las
-          mismas etapas por las que pasa el cliente en su portal privado (ver
-          FLUJO.md), agrupadas de a cuatro para que se lean de un vistazo.
-          Si el flujo cambia, esto cambia con él.
-        -->
-        <section id="como-trabajamos" class="pasos-section">
-            <div class="container">
-                <div class="section-header text-center">
-                    <span class="section-tag">El proceso</span>
-                    <h2 class="section-title">El proceso, paso por paso</h2>
-                    <p class="section-desc">
-                        Desde que me escribís hasta que la página está en línea. Durante
-                        todo el proceso tenés un link privado para ver el avance y cargar
-                        tus cambios.
-                    </p>
-                </div>
-
-                <ol class="pasos-grid">
-                    <li class="paso-card reveal-on-scroll">
-                        <span class="paso-num" aria-hidden="true">01</span>
-                        <h3 class="paso-titulo">Me contás qué necesitás</h3>
-                        <p class="paso-desc">Armo una primera versión y te la muestro funcionando.</p>
-                        <span class="paso-plazo">Sin costo</span>
-                    </li>
-                    <li class="paso-card reveal-on-scroll">
-                        <span class="paso-num" aria-hidden="true">02</span>
-                        <h3 class="paso-titulo">Elegís cómo pagar</h3>
-                        <p class="paso-desc">Mitad y mitad, o tres cuotas sin interés.</p>
-                        <span class="paso-plazo">Anticipo</span>
-                    </li>
-                    <li class="paso-card reveal-on-scroll">
-                        <span class="paso-num" aria-hidden="true">03</span>
-                        <h3 class="paso-titulo">Desarrollo y revisiones</h3>
-                        <p class="paso-desc">Cargás los cambios que quieras desde tu portal.</p>
-                        <span class="paso-plazo">3 a 7 días hábiles</span>
-                    </li>
-                    <li class="paso-card reveal-on-scroll">
-                        <span class="paso-num" aria-hidden="true">04</span>
-                        <h3 class="paso-titulo">Se publica</h3>
-                        <p class="paso-desc">Con dirección gratuita o con tu dominio propio.</p>
-                        <span class="paso-plazo">En línea</span>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-
-        <!-- Portfolio Gallery Section -->
-        <section id="portfolio" class="portfolio-section">
-            <div class="container">
-                <div class="section-header flex-header portfolio-header">
-                    <div>
-                        <span class="section-tag">Mis Trabajos</span>
-                        <h2 class="section-title">Explora mis creaciones</h2>
-                    </div>
-                    <!-- Atajo chico al listado completo. El botón grande sigue
-                         abajo de los proyectos; este es para el que ya sabe
-                         que quiere ver todo. -->
-                    <a href="/proyectos" class="ver-todos-mini">
-                        Ver todos
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </a>
-                </div>
-
-                <!-- Projects Stack Container -->
-                <div class="projects-stack-wrapper" style="width: 100%; margin-top: 40px;">
-                    <div class="w-full relative mb-20" id="projects-stack-container" aria-busy="true">
-                        <!--
-                          Placeholder del primer pintado. Sin esto, la sección
-                          queda literalmente vacía hasta que responde la base:
-                          si Supabase tarda, el visitante ve un hueco en blanco
-                          donde deberían estar los trabajos. El JS lo reemplaza
-                          apenas tiene los datos.
-                        -->
-                        <div class="stage-card" data-esqueleto aria-hidden="true" style="z-index:1; top: calc(160px + 0px);">
-                            <div class="stage-card-inner">
-                                <div class="stack-card-info">
-                                    <span class="stack-card-tag hueso">&nbsp;</span>
-                                    <h3 class="stack-card-title"><span class="hueso hueso-titulo">&nbsp;</span></h3>
-                                    <p class="stack-card-desc hueso-parrafo">
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                    </p>
-                                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                    </div>
-                                    <span class="stack-card-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                                </div>
-                                <div class="stage-img-box">
-                                    <div class="marco-nav">
-                                        <div class="marco-nav-barra">
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-url hueso">&nbsp;</span>
-                                        </div>
-                                        <div class="marco-nav-pantalla"><div class="hueso stage-img"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="stage-card" data-esqueleto aria-hidden="true" style="z-index:2; top: calc(160px + 35px);">
-                            <div class="stage-card-inner">
-                                <div class="stack-card-info">
-                                    <span class="stack-card-tag hueso">&nbsp;</span>
-                                    <h3 class="stack-card-title"><span class="hueso hueso-titulo">&nbsp;</span></h3>
-                                    <p class="stack-card-desc hueso-parrafo">
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                    </p>
-                                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                    </div>
-                                    <span class="stack-card-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                                </div>
-                                <div class="stage-img-box">
-                                    <div class="marco-nav">
-                                        <div class="marco-nav-barra">
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-url hueso">&nbsp;</span>
-                                        </div>
-                                        <div class="marco-nav-pantalla"><div class="hueso stage-img"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="stage-card" data-esqueleto aria-hidden="true" style="z-index:3; top: calc(160px + 70px);">
-                            <div class="stage-card-inner">
-                                <div class="stack-card-info">
-                                    <span class="stack-card-tag hueso">&nbsp;</span>
-                                    <h3 class="stack-card-title"><span class="hueso hueso-titulo">&nbsp;</span></h3>
-                                    <p class="stack-card-desc hueso-parrafo">
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                        <span class="hueso hueso-linea"></span>
-                                    </p>
-                                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                        <span class="hueso hueso-pildora"></span>
-                                    </div>
-                                    <span class="stack-card-link"><span class="hueso hueso-chico">&nbsp;</span></span>
-                                </div>
-                                <div class="stage-img-box">
-                                    <div class="marco-nav">
-                                        <div class="marco-nav-barra">
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-punto"></span>
-                                            <span class="marco-nav-url hueso">&nbsp;</span>
-                                        </div>
-                                        <div class="marco-nav-pantalla"><div class="hueso stage-img"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Testimonios / Reseñas -->
-        <section id="resenas" class="resenas-section" style="padding: 80px 0;">
-            <div class="container">
-                <div class="section-header text-center">
-                    <span class="section-tag">Testimonios</span>
-                    <h2 class="section-title">Lo que dicen mis clientes</h2>
-                    <p class="section-desc">Experiencias reales de clientes que confiaron en mi trabajo para impulsar su presencia online.</p>
-                </div>
-
-                <!--
-                  Cinta continua. Las flechas se fueron: con la cinta andando
-                  sola no decidían nada que el visitante no pudiera hacer
-                  parando el mouse encima, y eran dos botones más que mantener.
-                  El carril lleva role="list" para que el lector de pantalla
-                  anuncie cuántas reseñas hay; la copia que el JS agrega para
-                  que el bucle no se note va con aria-hidden, así no las
-                  cuenta dos veces.
-                -->
-                <!-- Promedio y cantidad. Lo completa renderizarResenasPublicas(). -->
-                <div class="resenas-resumen" id="resenas-resumen" hidden></div>
-
-                <div class="resenas-cinta" id="resenas-cinta">
-                    <div class="resenas-cinta-track" id="grid-resenas-publicas" role="list">
-                        <!-- Se renderiza dinámicamente desde JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contacto" class="contacto-section">
-            <div class="container">
-                <div class="section-header text-center">
-                    <span class="section-tag">Contacto</span>
-                    <h2 class="section-title">Hablemos de tu proyecto</h2>
-                    <p class="section-desc">¿Tienes dudas o buscas un desarrollo muy específico? Escríbeme y te responderé en menos de 24 horas.</p>
-                </div>
-
-                <div class="contacto-container">
-                    <div class="contacto-info">
-                        <!--
-                          Contacto v2. Antes eran tres renglones sueltos en una
-                          tarjeta del alto del formulario. Ahora el canal que
-                          más se usa (WhatsApp) va primero y grande, y cada
-                          canal es una fila entera clickeable, no solo el texto.
-                        -->
-                        <a class="contacto-canal contacto-canal-wa" href="https://wa.me/543516121498?text=Hola%20Ariel%21%20Vi%20tu%20portfolio%20y%20quiero%20pedirte%20un%20presupuesto%20para%20mi%20proyecto." target="_blank" rel="noopener noreferrer">
-                            <span class="canal-icono"><svg class="wa-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3zm0 23.62c-1.95 0-3.86-.52-5.53-1.51l-.4-.24-3.96 1.04 1.06-3.86-.26-.4a10.6 10.6 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 5.86 0 10.62 4.77 10.62 10.63 0 5.86-4.76 10.62-10.54 10.62zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.29-.1-.5-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.14 3.08 1.3 3.29c.16.21 2.25 3.43 5.45 4.81.76.33 1.35.52 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg></span>
-                            <span class="canal-texto">
-                                <strong>Hablemos por WhatsApp</strong>
-                                <small>Te respondo en el día</small>
-                            </span>
-                            <svg class="canal-flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                        <div class="contacto-canales-mini">
-                            <a class="contacto-canal" href="mailto:ariel.martinelli.dev@gmail.com">
-                                <span class="canal-icono"><svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
-                                <span class="canal-texto">
-                                    <strong>Correo</strong>
-                                    <small>ariel.martinelli.dev@gmail.com</small>
-                                </span>
-                                <svg class="canal-flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                            </a>
-                            <a class="contacto-canal" href="https://www.instagram.com/arielmartinelli.dev/" target="_blank" rel="noopener">
-                                <span class="canal-icono"><svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></span>
-                                <span class="canal-texto">
-                                    <strong>Instagram</strong>
-                                    <small>@arielmartinelli.dev</small>
-                                </span>
-                                <svg class="canal-flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!--
-                      Acá estaba el formulario (nombre, correo, asunto). Se
-                      fue: terminaba abriendo WhatsApp igual, y un paso de más
-                      es donde la gente abandona. Queda WhatsApp directo.
-                    -->
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container footer-content">
-            <p>&copy; 2026 Ariel.Dev. Todos los derechos reservados. Creado con <span class="footer-corazon"><svg class="pico pico-sm" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 20s-7.5-4.6-7.5-9.7A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 3.1C19.5 15.4 12 20 12 20z"/></svg><span class="sr-only">amor</span></span> para el mundo.</p>
-            <div class="social-links">
-                <a href="https://www.instagram.com/arielmartinelli.dev/" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
-
-                <!--
-                  Acceso al panel. Antes era un botón grande en el encabezado,
-                  al lado del botón de presupuesto: ocupaba un lugar de conversión con
-                  un enlace que solo usa una persona. Acá abajo sigue a mano
-                  para vos y no le compite atención a nadie.
-                  rel="nofollow" para que ningún buscador lo siga.
-                -->
-                <a href="/admin" id="admin-panel-btn" class="footer-admin-link" rel="nofollow">Panel</a>
-            </div>
-        </div>
-    </footer>
-
-    <!--
-      El panel de administración se mudó a /admin (ver admin.html).
-      Motivos: el modal obligaba a scrollear una caja dentro de otra caja
-      (bloqueada además por el scroll suave de esta página), no daba espacio
-      para las secciones de clientes y cobros, y hacía que TODO visitante
-      descargara el código del panel sin usarlo nunca.
-    -->
-
-    <!-- Scripts -->
-    <!--
-      html2pdf (885 KB) ya NO se carga aca: se descarga bajo demanda desde
-      js/app.js recien cuando el visitante pide descargar el presupuesto en PDF.
-      La gran mayoria de las visitas nunca usa esa funcion. Ver PERFORMANCE.md.
-    -->
-    <script src="/sweetalert2.all.min.js" defer></script>
-    <!--
-      Lenis (scroll suave) ya NO se carga desde cdn.jsdelivr.net. La CSP de
-      produccion declara script-src 'self', asi que el navegador bloqueaba ese
-      archivo: se pagaba la peticion y el scroll suave nunca funcionaba en
-      Vercel. Encima initSmoothScroll() estaba comentado en app.js. Ahora Lenis
-      viene del bundle via npm, la CSP sigue estricta y el efecto si funciona.
-    -->
-    <script type="module" src="/js/app.js"></script>
+  <script src="/sweetalert2.all.min.js" defer></script>
+  <script type="module" src="/js/v3/main.js"></script>
 </body>
 </html>

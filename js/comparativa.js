@@ -9,8 +9,8 @@
  * Cómo se mueve:
  *  - Alterna sola entre los dos estados cada ~4,5 s, con una barrita que
  *    marca cuánto falta para el cambio.
- *  - Si la persona toca un botón, deja de alternar sola: manda ella.
- *  - Se pausa con el mouse encima, fuera de pantalla y con la pestaña oculta.
+ *  - Si la persona toca un botón, se frena 9 s y después sigue sola.
+ *  - Se pausa fuera de pantalla y con la pestaña oculta.
  *  - Con «reducir movimiento» no alterna sola y no anima: queda en «Con web».
  *
  * LOS NÚMEROS SON ILUSTRATIVOS Y LO DICE EN PANTALLA (siempre visible, no al
@@ -60,7 +60,7 @@ const ICONOS = {
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[k]}</svg>`;
 
 const ESTADOS = ["sin", "con"];
-const INTERVALO = 4500;
+const INTERVALO = 4000;
 
 export function montarComparativa(cont) {
   if (!cont) return;
@@ -225,14 +225,22 @@ export function montarComparativa(cont) {
     congelarProgreso();
   };
 
+  // Tocar un botón frena el cambio automático un rato (9 s) y después
+  // sigue solo. Antes quedaba frenado para siempre, y con el mouse encima
+  // también se pausaba: parecía que no cambiaba nunca.
+  let retomar = 0;
   botones.forEach((b) => b.addEventListener("click", () => {
     manual = true;
     clearTimeout(timer); timer = 0;
+    clearTimeout(retomar);
     cont.classList.add("cmp-manual");
     pintar(b.dataset.e);
+    if (!reduce) retomar = setTimeout(() => {
+      manual = false; restante = INTERVALO;
+      cont.classList.remove("cmp-manual");
+      programar();
+    }, 9000);
   }));
-  cont.addEventListener("pointerenter", () => { encima = true; pausar(); });
-  cont.addEventListener("pointerleave", () => { encima = false; programar(); });
   document.addEventListener("visibilitychange", () => (document.hidden ? pausar() : programar()));
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;

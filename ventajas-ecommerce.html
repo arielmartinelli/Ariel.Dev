@@ -2,789 +2,133 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ventajas de un E-Commerce (Tienda Online) - Ariel.Dev</title>
-    <!-- SEO -->
-    <meta name="description" content="Ventajas y desventajas de tener una tienda online propia: costos, comisiones frente a marketplaces y qué necesitás para vender 24/7 desde tu web.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tienda online para tu negocio | Ariel.Dev</title>
+    <meta name="description" content="Tienda online con catálogo, carrito y cobro con Mercado Pago. Qué te resuelve frente a vender solo por WhatsApp o Instagram.">
     <meta name="author" content="Ariel Martinelli">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://arieldev.com/ventajas-ecommerce.html">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Ariel.Dev">
     <meta property="og:locale" content="es_AR">
-    <meta property="og:title" content="Tienda online propia: ventajas, costos y comisiones">
-    <meta property="og:description" content="Ventajas y desventajas de tener una tienda online propia: costos, comisiones frente a marketplaces y qué necesitás para vender 24/7 desde tu web.">
+    <meta property="og:title" content="Tienda online para tu negocio">
+    <meta property="og:description" content="Tienda online con catálogo, carrito y cobro con Mercado Pago. Qué te resuelve frente a vender solo por WhatsApp o Instagram.">
     <meta property="og:url" content="https://arieldev.com/ventajas-ecommerce.html">
     <meta property="og:image" content="https://arieldev.com/images/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tienda online propia: ventajas, costos y comisiones">
-    <meta name="twitter:description" content="Ventajas y desventajas de tener una tienda online propia: costos, comisiones frente a marketplaces y qué necesitás para vender 24/7 desde tu web.">
-    <meta name="twitter:image" content="https://arieldev.com/images/og-banner.png">
-    <!-- /SEO -->
-    <!-- Google Fonts -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    <meta name="theme-color" content="#eeebe3">
+    <link rel="preconnect" href="https://wnbgmltynsdpmnlpsceh.supabase.co" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        /* ==========================================================================
-           Design Tokens (Matching Portfolio Theme)
-           ========================================================================== */
-        :root {
-            --bg-dark: #070913;
-            --bg-surface: rgba(15, 22, 42, 0.6);
-            --bg-surface-opaque: #0f172a;
-            --bg-card: rgba(22, 30, 57, 0.4);
-            
-            --primary: #6366f1;
-            --primary-glow: rgba(99, 102, 241, 0.15);
-            --primary-light: #818cf8;
-            --secondary: #06b6d4;
-            --secondary-glow: rgba(6, 182, 212, 0.15);
-            --accent: #d946ef;
-            --accent-glow: rgba(217, 70, 239, 0.15);
-            
-            --success: #10b981;
-            --success-glow: rgba(16, 185, 129, 0.15);
-            --danger: #ef4444;
-            --danger-glow: rgba(239, 68, 68, 0.15);
-            
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --text-muted: #6b7280;
-            
-            --border: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.18);
-            
-            --font-heading: 'Outfit', sans-serif;
-            --font-body: 'Inter', sans-serif;
-            --glass-blur: blur(16px);
-        }
-
-        /* ==========================================================================
-           Base Styles
-           ========================================================================== */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-primary);
-            font-family: var(--font-body);
-            line-height: 1.6;
-            padding: 40px 20px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .report-wrapper {
-            max-width: 1000px;
-            margin: 0 auto;
-            position: relative;
-        }
-
-        /* Decorative background glows */
-        .glow-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(100px);
-            z-index: -1;
-            opacity: 0.4;
-        }
-
-        .orb-1 {
-            top: 5%;
-            left: 10%;
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, var(--primary) 0%, rgba(99, 102, 241, 0) 70%);
-        }
-
-        .orb-2 {
-            bottom: 15%;
-            right: 5%;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, var(--accent) 0%, rgba(217, 70, 239, 0) 70%);
-        }
-
-        /* ==========================================================================
-           Header Section
-           ========================================================================== */
-        header {
-            margin-bottom: 50px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 30px;
-            position: relative;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .brand {
-            font-family: var(--font-heading);
-            font-weight: 800;
-            font-size: 1.4rem;
-            color: var(--text-primary);
-        }
-
-        .brand span {
-            color: var(--primary-light);
-        }
-
-        .doc-tag {
-            background-color: var(--primary-glow);
-            color: var(--primary-light);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        h1 {
-            font-family: var(--font-heading);
-            font-size: 2.8rem;
-            font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 15px;
-            letter-spacing: -0.02em;
-        }
-
-        .gradient-text {
-            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 50%, var(--accent) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            font-weight: 400;
-            max-width: 800px;
-        }
-
-        /* ==========================================================================
-           Intro Card
-           ========================================================================== */
-        .intro-section {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 25px 30px;
-            margin-bottom: 40px;
-            backdrop-filter: var(--glass-blur);
-        }
-
-        .intro-section h3 {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            color: var(--primary-light);
-            margin-bottom: 10px;
-        }
-
-        .intro-section p {
-            color: var(--text-secondary);
-            font-size: 1.05rem;
-        }
-
-        /* ==========================================================================
-           Comparison Table (Pros vs Cons)
-           ========================================================================== */
-        .comparison-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 50px;
-        }
-
-        .comp-card {
-            border-radius: 16px;
-            padding: 35px 30px;
-            backdrop-filter: var(--glass-blur);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .comp-card.without-landing {
-            background: rgba(239, 68, 68, 0.03);
-            border: 1px solid rgba(239, 68, 68, 0.15);
-        }
-
-        .comp-card.with-landing {
-            background: rgba(99, 102, 241, 0.05);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            box-shadow: 0 0 30px rgba(99, 102, 241, 0.08);
-        }
-
-        .comp-card h2 {
-            font-family: var(--font-heading);
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .without-landing h2 {
-            color: var(--danger);
-        }
-
-        .with-landing h2 {
-            color: var(--success);
-        }
-
-        .point-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .point-item {
-            display: flex;
-            gap: 15px;
-            align-items: flex-start;
-        }
-
-        .point-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            font-weight: bold;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .without-landing .point-icon {
-            background-color: var(--danger-glow);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .with-landing .point-icon {
-            background-color: var(--success-glow);
-            color: #6ee7b7;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-
-        .point-content h4 {
-            font-family: var(--font-heading);
-            font-size: 1.1rem;
-            margin-bottom: 4px;
-            color: var(--text-primary);
-        }
-
-        .point-content p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        /* ==========================================================================
-           Deep Dive Benefits Section
-           ========================================================================== */
-        .benefits-section {
-            margin-bottom: 50px;
-        }
-
-        .benefits-section h2 {
-            font-family: var(--font-heading);
-            font-size: 2rem;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .benefits-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-
-        .benefit-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 30px;
-            transition: var(--transition);
-        }
-
-        .benefit-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-
-        .benefit-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .benefit-num {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--secondary);
-            background-color: var(--secondary-glow);
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(6, 182, 212, 0.2);
-        }
-
-        .benefit-header h3 {
-            font-family: var(--font-heading);
-            font-size: 1.25rem;
-            color: var(--text-primary);
-        }
-
-        .benefit-card p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* ==========================================================================
-           ROI Highlight Box
-           ========================================================================== */
-        .highlight-box {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(217, 70, 239, 0.1) 100%);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 16px;
-            padding: 30px;
-            text-align: center;
-            margin-bottom: 50px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .highlight-box h3 {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            color: var(--text-primary);
-            margin-bottom: 12px;
-        }
-
-        .highlight-box p {
-            color: var(--text-secondary);
-            font-size: 1.05rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .highlight-stat {
-            font-family: var(--font-heading);
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: var(--accent);
-            margin: 15px 0;
-            letter-spacing: -0.03em;
-            text-shadow: 0 0 20px rgba(217, 70, 239, 0.3);
-        }
-
-        /* ==========================================================================
-           Footer & Action Buttons
-           ========================================================================== */
-        footer {
-            border-top: 1px solid var(--border);
-            padding-top: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .contact-info p {
-            margin-bottom: 4px;
-        }
-
-        .contact-info span {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .no-print-zone {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 40px;
-            margin-bottom: 40px;
-        }
-
-        .btn {
-            font-family: var(--font-body);
-            font-weight: 600;
-            padding: 12px 24px;
-            border-radius: 10px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: var(--transition);
-            font-size: 0.95rem;
-        }
-
-        .btn-primary {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-light);
-            transform: translateY(-1px);
-        }
-
-        .btn-outline {
-            background-color: transparent;
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        .btn-outline:hover {
-            background-color: rgba(255, 255, 255, 0.05);
-            border-color: var(--border-hover);
-        }
-
-        /* ==========================================================================
-           Print styles override
-           ========================================================================== */
-        @media print {
-            body {
-                background-color: #ffffff !important;
-                color: #0f172a !important;
-                padding: 0 !important;
-            }
-
-            .report-wrapper {
-                max-width: 100% !important;
-            }
-
-            .glow-orb {
-                display: none !important;
-            }
-
-            .no-print {
-                display: none !important;
-            }
-
-            header {
-                border-bottom: 2px solid #e2e8f0 !important;
-            }
-
-            .doc-tag {
-                background-color: #f1f5f9 !important;
-                color: #4f46e5 !important;
-                border: 1px solid #cbd5e1 !important;
-            }
-
-            .gradient-text {
-                background: none !important;
-                -webkit-text-fill-color: initial !important;
-                color: #1e1b4b !important;
-            }
-
-            .intro-section {
-                background: #f8fafc !important;
-                border: 1px solid #e2e8f0 !important;
-            }
-
-            .intro-section h3 {
-                color: #4f46e5 !important;
-            }
-
-            .intro-section p, .subtitle, .point-content p, .benefit-card p, .highlight-box p {
-                color: #334155 !important;
-            }
-
-            .comp-card {
-                page-break-inside: avoid;
-                break-inside: avoid;
-                box-shadow: none !important;
-            }
-
-            .comp-card.without-landing {
-                background: #fef2f2 !important;
-                border: 2px solid #fca5a5 !important;
-            }
-
-            .comp-card.with-landing {
-                background: #f0fdf4 !important;
-                border: 2px solid #86efac !important;
-            }
-
-            .without-landing h2 {
-                color: #dc2626 !important;
-            }
-
-            .with-landing h2 {
-                color: #16a34a !important;
-            }
-
-            .without-landing .point-icon {
-                background-color: #fee2e2 !important;
-                color: #b91c1c !important;
-                border: 1px solid #fca5a5 !important;
-            }
-
-            .with-landing .point-icon {
-                background-color: #dcfce7 !important;
-                color: #15803d !important;
-                border: 1px solid #86efac !important;
-            }
-
-            .point-content h4, .benefit-header h3, .highlight-box h3 {
-                color: #0f172a !important;
-            }
-
-            .benefit-card {
-                background: #f8fafc !important;
-                border: 1px solid #e2e8f0 !important;
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-
-            .benefit-num {
-                background-color: #ecfeff !important;
-                color: #0891b2 !important;
-                border: 1px solid #a5f3fc !important;
-            }
-
-            .highlight-box {
-                background: #e0f2fe !important;
-                border: 2px solid #bae6fd !important;
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-
-            .highlight-stat {
-                color: #0284c7 !important;
-                text-shadow: none !important;
-            }
-
-            footer {
-                border-top: 2px solid #e2e8f0 !important;
-                color: #64748b !important;
-            }
-
-            .contact-info span {
-                color: #334155 !important;
-            }
-
-            * {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-        }
-
-        /* Responsive Design for Browser View */
-        @media (max-width: 768px) {
-            .comparison-grid, .benefits-grid {
-                grid-template-columns: 1fr;
-            }
-
-            h1 {
-                font-size: 2.2rem;
-            }
-
-            body {
-                padding: 20px 10px;
-            }
-
-            .header-top {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/v3.css">
 </head>
 <body>
-    <div class="report-wrapper">
-        <!-- Background Orbs -->
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
+  <a class="sr-only" href="#principal">Saltar al contenido</a>
 
-        <!-- Header -->
-        <header>
-            <div class="header-top">
-                <div class="brand">Ariel<span>.Dev</span></div>
-                <div class="doc-tag">Estudio de Comercio Digital</div>
-            </div>
-            <h1>¿Por qué tu negocio necesita un <span class="gradient-text">E-Commerce</span>?</h1>
-            <p class="subtitle">Análisis estratégico sobre la automatización de ventas, alcance de mercado y gestión operativa frente a los canales de venta manuales.</p>
-        </header>
+  <header class="cabecera">
+    <a href="/" class="marca" aria-label="Ariel.Dev, inicio"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="/#trabajos">Trabajos</a>
+      <a href="/#servicios">Servicios</a>
+      <a href="/#proceso">Proceso</a>
+      <a href="/proyectos">Proyectos</a>
+      <a href="/#contacto">Contacto</a>
+    </nav>
+    <button class="boton-menu" id="abrir-menu" aria-expanded="false" aria-controls="menu-movil">Menú</button>
+  </header>
 
-        <!-- Intro Section -->
-        <section class="intro-section">
-            <h3>¿Qué es un E-Commerce?</h3>
-            <p>Un <strong>E-Commerce (tienda online)</strong> es una plataforma digital completa diseñada para exhibir productos, gestionar stock y concretar transacciones comerciales de forma automatizada las 24 horas del día. A diferencia de las ventas por redes sociales (WhatsApp/Instagram) que requieren de tu tiempo constante para cotizar, confirmar y cobrar, un E-Commerce crea un flujo auto-gestionado donde el cliente compra directamente.</p>
-        </section>
-
-        <!-- Comparison Section -->
-        <section class="comparison-grid">
-            
-            <!-- SIN E-COMMERCE -->
-            <div class="comp-card without-landing">
-                <h2><span>🚫</span> Sin E-Commerce</h2>
-                <ul class="point-list">
-                    <li class="point-item">
-                        <div class="point-icon">✕</div>
-                        <div class="point-content">
-                            <h4>Atención Manual Agotadora</h4>
-                            <p>Debes responder mensajes de "precio y talle" uno por uno. El tiempo invertido limita drásticamente la cantidad de ventas que puedes procesar al día.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✕</div>
-                        <div class="point-content">
-                            <h4>Horarios Restringidos</h4>
-                            <p>Si un cliente quiere comprar a las 11:00 PM y tú estás descansando, debe esperar al día siguiente. Muchos clientes se arrepienten en ese lapso de espera.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✕</div>
-                        <div class="point-content">
-                            <h4>Fricción en el Cobro</h4>
-                            <p>Enviar CBU, esperar el comprobante de transferencia, verificarlo en la app del banco y confirmar el pago genera un proceso lento y propenso a errores.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✕</div>
-                        <div class="point-content">
-                            <h4>Gestión de Stock Caótica</h4>
-                            <p>Llevar el stock de forma mental o en planillas de Excel genera confusiones, sobreventas y frustración en el comprador si el producto no está disponible.</p>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- CON E-COMMERCE -->
-            <div class="comp-card with-landing">
-                <h2><span>🛒</span> Con E-Commerce</h2>
-                <ul class="point-list">
-                    <li class="point-item">
-                        <div class="point-icon">✓</div>
-                        <div class="point-content">
-                            <h4>Automatización Total (Ventas 24/7)</h4>
-                            <p>La tienda vende sola mientras duermes, entrenas o trabajas. El cliente selecciona, paga y recibe su confirmación automáticamente.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✓</div>
-                        <div class="point-content">
-                            <h4>Pasarelas de Pago Integradas</h4>
-                            <p>Cobros instantáneos con Mercado Pago, Stripe o tarjetas de crédito/débito. Ofrece cuotas y medios de pago locales e internacionales al instante.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✓</div>
-                        <div class="point-content">
-                            <h4>Control de Inventario Inteligente</h4>
-                            <p>El stock se actualiza automáticamente con cada venta. Cuando un producto se agota, el sistema lo desactiva, evitando la sobreventa de mercancía.</p>
-                        </div>
-                    </li>
-                    <li class="point-item">
-                        <div class="point-icon">✓</div>
-                        <div class="point-content">
-                            <h4>Base de Clientes Unificada</h4>
-                            <p>Almacena la información de contacto y el historial de compras de tus clientes de manera organizada para enviar promociones y fidelizarlos.</p>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-
-        </section>
-
-        <!-- Benefits Section -->
-        <section class="benefits-section">
-            <h2>Beneficios Clave de un E-Commerce</h2>
-            <div class="benefits-grid">
-                
-                <div class="benefit-card">
-                    <div class="benefit-header">
-                        <div class="benefit-num">1</div>
-                        <h3>Alcance Geográfico Ilimitado</h3>
-                    </div>
-                    <p>Un local físico o las ventas locales de boca en boca limitan tu crecimiento. Con una tienda digital optimizada y envíos automatizados, tu mercado se expande de inmediato a nivel provincial, nacional o incluso internacional.</p>
-                </div>
-
-                <div class="benefit-card">
-                    <div class="benefit-header">
-                        <div class="benefit-num">2</div>
-                        <h3>Reducción de Costos Operativos</h3>
-                    </div>
-                    <p>Mantener un local comercial físico implica pagar alquiler, luz, servicios y empleados de atención. Un E-Commerce requiere costos de mantenimiento mínimos, lo que te permite mejorar tu margen de ganancia o bajar precios.</p>
-                </div>
-
-                <div class="benefit-card">
-                    <div class="benefit-header">
-                        <div class="benefit-num">3</div>
-                        <h3>Profesionalismo y Confianza</h3>
-                    </div>
-                    <p>Tener un sitio de compras formal con dominio propio, certificado SSL (candado de seguridad) y políticas claras inspira confianza profesional. Esto te permite vender productos de mayor valor y atraer mejores clientes.</p>
-                </div>
-
-                <div class="benefit-card">
-                    <div class="benefit-header">
-                        <div class="benefit-num">4</div>
-                        <h3>Decisiones Basadas en Datos</h3>
-                    </div>
-                    <p>A través del panel de administración del E-Commerce, puedes ver qué productos son los más buscados, cuáles tienen mayor conversión, las horas pico de ventas y los carritos abandonados para diseñar estrategias efectivas.</p>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Highlight ROI -->
-        <section class="highlight-box">
-            <h3>Multiplica el Rendimiento de tu Tiempo</h3>
-            <p>Si dedicas 15 minutos en WhatsApp a cerrar cada venta manualmente:</p>
-            <div class="highlight-stat">Vender sin Límites</div>
-            <p>Para cerrar 40 ventas al día necesitas <strong>10 horas seguidas</strong> de chat. <br> Con tu E-Commerce automatizado, puedes procesar <strong>400 ventas al día</strong> invirtiendo el mismo tiempo.</p>
-        </section>
-
-        <!-- Footer -->
-        <footer>
-            <div class="contact-info">
-                <p>Propuesta técnica desarrollada por: <span>Ariel Martinelli - Ariel.Dev</span></p>
-                <p>Email: <span>ariel.martinelli.dev@gmail.com</span> | WhatsApp: <span>+54 351 612 1498</span> | Instagram: <span><a href="https://www.instagram.com/arielmartinelli.dev/" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">@arielmartinelli.dev</a></span></p>
-            </div>
-            <div class="location-info">
-                <p>Córdoba, Argentina</p>
-            </div>
-        </footer>
-
-        <!-- Action Buttons (Hidden on Print) -->
-        <div class="no-print-zone no-print">
-            <button onclick="window.print()" class="btn btn-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                Imprimir o Guardar como PDF
-            </button>
-            <a href="/" class="btn btn-outline"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 6px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Volver al Portfolio</a>
-        </div>
+  <div class="menu-movil" id="menu-movil" aria-hidden="true">
+    <div class="menu-movil-top">
+      <span class="marca"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></span>
+      <button class="boton-menu" id="cerrar-menu" style="display:inline-flex">Cerrar</button>
     </div>
+    <nav aria-label="Menú">
+      <a href="/#trabajos"><span class="mono">01</span>Trabajos</a>
+      <a href="/#servicios"><span class="mono">02</span>Servicios</a>
+      <a href="/#proceso"><span class="mono">03</span>Proceso</a>
+      <a href="/proyectos"><span class="mono">04</span>Proyectos</a>
+      <a href="/#contacto"><span class="mono">05</span>Contacto</a>
+    </nav>
+    <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
+  </div>
+
+  <main id="principal" class="pagina">
+    <div class="envoltura pagina-cabeza">
+      <a class="volver" href="/#servicios">← Servicios</a>
+      <span class="mono seccion-num" style="margin-top:22px">Tiendas online</span>
+      <h1 class="pagina-titulo">Tu tienda <span class="acento">vende sola.</span></h1>
+      <p class="pagina-bajada">Catálogo, carrito y cobro con Mercado Pago. El cliente elige, paga y a vos te llega el pedido. Sin contestar «precio» cien veces por día.</p>
+      <div class="pagina-acciones">
+        <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20quiero%20una%20tienda%20online%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer">Pedir presupuesto <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="boton boton-borde" href="/proyectos?tipo=ecommerce">Ver ejemplos</a>
+      </div>
+    </div>
+    <div class="capa">
+    <section class="envoltura bloque" aria-labelledby="que-titulo">
+      <div class="bloque-dos al-ver">
+        <h2 id="que-titulo">¿Qué es una tienda online?</h2>
+        <div><p>Es una página donde mostrás tus productos con foto, precio y stock, y la gente compra sin tener que escribirte. El pago entra por Mercado Pago y el pedido te llega con todos los datos.</p><p>Vender solo por WhatsApp o Instagram funciona hasta que tenés muchos mensajes: ahí se te escapan ventas. La tienda hace esa parte por vos, a cualquier hora.</p></div>
+      </div>
+    </section>
+
+    <section class="tinta bloque" aria-labelledby="versus-titulo">
+      <div class="envoltura">
+        <h2 class="seccion-titulo" id="versus-titulo" style="margin-bottom:clamp(28px,4vw,48px)">Sin tienda <span class="acento">y con tienda.</span></h2>
+        <div class="versus">
+          <div class="versus-col al-ver"><h3><i></i>Sin</h3><ul><li><b>Respondés uno por uno</b><span>«Precio», «talle», «¿hay stock?»: tu tiempo pone el techo a las ventas.</span></li><li><b>Vendés en tu horario</b><span>Si alguien quiere comprar a la noche, tiene que esperar y muchas veces se arrepiente.</span></li><li><b>Cobrar es lento</b><span>Pasar el CBU, esperar el comprobante y revisarlo en el banco.</span></li><li><b>El stock en la cabeza</b><span>Vendés algo que ya no tenías y quedás mal.</span></li></ul></div>
+          <div class="versus-col con al-ver"><h3><i></i>Con</h3><ul><li><b>Vende a toda hora</b><span>El cliente compra y paga sin esperar a que contestes.</span></li><li><b>Mercado Pago integrado</b><span>Tarjeta, débito, cuotas y dinero en cuenta, al instante.</span></li><li><b>Stock al día</b><span>Cada venta descuenta stock; lo agotado deja de mostrarse.</span></li><li><b>Pedidos ordenados</b><span>Te llegan con nombre, teléfono y lo que compró, también por WhatsApp.</span></li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="envoltura bloque" aria-labelledby="incluye-titulo">
+      <h2 class="seccion-titulo" id="incluye-titulo" style="font-size:clamp(30px,4vw,56px);margin-bottom:28px">Qué incluye</h2>
+      <ul class="incluye"><li><span class="mono">01</span><b>Catálogo</b><span>Categorías, fotos, variantes y precios.</span></li><li><span class="mono">02</span><b>Carrito y cobro</b><span>Con Mercado Pago y aviso de cada venta.</span></li><li><span class="mono">03</span><b>Panel propio</b><span>Cargás productos y precios vos, sin depender de nadie.</span></li><li><span class="mono">04</span><b>Envíos o retiro</b><span>Configurás zonas, costos o retiro en el local.</span></li></ul>
+    </section>
+
+    <section class="envoltura bloque" aria-labelledby="ejemplo-titulo" style="padding-top:0">
+      <h2 class="seccion-titulo" id="ejemplo-titulo" style="font-size:clamp(30px,4vw,56px)">Un ejemplo</h2>
+      <p class="pagina-bajada" style="margin-top:12px">Si cada venta por chat te lleva 15 minutos:</p>
+      <div class="ejemplo"><div><b>40</b><span>ventas en 10 horas de chat</span></div><div><b>0 min</b><span>por venta con la tienda</span></div><div><b>24 h</b><span>abierta todos los días</span></div></div>
+      <p class="ejemplo-nota">Números de referencia; cada negocio es distinto.</p>
+    </section>
+    <section class="envoltura bloque" aria-labelledby="ejemplos-titulo" style="padding-top:0">
+      <h2 class="seccion-titulo" id="ejemplos-titulo" style="font-size:clamp(30px,4vw,56px);margin-bottom:28px">Trabajos de este tipo</h2>
+      <div class="archivo-grilla" data-proyectos="ecommerce" data-limite="4" aria-busy="true" style="padding-bottom:24px"></div>
+      <a class="boton boton-borde" href="/proyectos">Ver todos los proyectos</a>
+    </section>
+
+    <section class="envoltura bloque" aria-labelledby="preguntas-titulo" style="padding-top:0">
+      <h2 class="seccion-titulo" id="preguntas-titulo" style="font-size:clamp(30px,4vw,56px);margin-bottom:28px">Preguntas</h2>
+      <div class="preguntas"><details><summary>¿Cuánto cobra Mercado Pago?</summary><p>Lo que cobra Mercado Pago por cada venta, según el plazo en que quieras el dinero. Yo no cobro comisión por venta.</p></details><details><summary>¿Puedo cargar los productos yo?</summary><p>Sí, tenés un panel para agregar, editar y sacar productos.</p></details><details><summary>¿Tengo que pagar algo por mes?</summary><p>Solo el dominio y el hosting si lo necesitás; te digo cuánto antes de empezar.</p></details></div>
+    </section>
+
+    <section class="tinta cierre" aria-labelledby="cierre-titulo">
+      <div class="envoltura">
+        <span class="mono seccion-num">Contacto</span>
+        <h2 id="cierre-titulo" style="margin-top:18px">¿Arrancamos<span class="acento">?</span></h2>
+        <p>Contame qué necesitás y te muestro una primera versión funcionando, sin costo.</p>
+        <div class="pagina-acciones">
+          <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20quiero%20una%20tienda%20online%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="boton boton-borde" href="mailto:ariel.martinelli.dev@gmail.com">Correo</a>
+        </div>
+      </div>
+      <footer class="pie mono">
+        <span>© 2026 Ariel.Dev · Córdoba, Argentina</span>
+        <span class="pie-links">
+          <a href="/">Inicio</a>
+          <a href="/proyectos">Proyectos</a>
+          <a href="/resena">Dejar una reseña</a>
+        </span>
+      </footer>
+    </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/v3/interior.js"></script>
 </body>
 </html>
