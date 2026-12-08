@@ -20,9 +20,11 @@ export function partirLetras(raiz = document) {
     const texto = el.textContent;
     el.setAttribute("aria-label", texto);
     el.textContent = "";
-    texto.split(/(\s+)/).forEach((parte) => {
+    // Se corta solo en espacios comunes: el espacio duro (&nbsp;) queda
+    // dentro de la palabra, así «7 días» no se separa.
+    texto.split(/([ \t\n]+)/).forEach((parte) => {
       if (!parte) return;
-      if (/^\s+$/.test(parte)) { el.append(" "); return; }
+      if (/^[ \t\n]+$/.test(parte)) { el.append(" "); return; }
       const palabra = document.createElement("span");
       palabra.style.display = "inline-block";
       palabra.style.whiteSpace = "nowrap";
