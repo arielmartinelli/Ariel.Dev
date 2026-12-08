@@ -1,0 +1,321 @@
+/* ==========================================================================
+   v3 para las páginas internas: portal del cliente, panel y reseña
+   --------------------------------------------------------------------------
+   Va DESPUÉS de styles.css y de portal.css / admin.css. No reescribe esas
+   hojas: cambia la paleta y la tipografía por la del sitio nuevo (tinta
+   cálida, papel, un solo violeta, Archivo + JetBrains Mono) y baja los
+   brillos, degradés y esquinas muy redondeadas que delataban el diseño
+   anterior. Así el panel y el portal siguen funcionando igual.
+   ========================================================================== */
+
+html:root {
+  --bg-dark: #0e0e0c;
+  --bg-surface: rgba(238, 235, 227, 0.04);
+  --bg-surface-opaque: #1b1b18;
+  --bg-card: rgba(238, 235, 227, 0.035);
+
+  --primary: #818cf8;
+  --primary-light: #a5b4fc;
+  --primary-solido: #6366f1;
+  --primary-glow: rgba(99, 102, 241, 0.14);
+  --secondary: #a78bfa;
+  --secondary-glow: rgba(167, 139, 250, 0.14);
+  --accent: #a78bfa;
+
+  --text-primary: #eeebe3;
+  --text-secondary: #c9c4b8;
+  --text-muted: #8f8a7e;
+  --border: rgba(238, 235, 227, 0.12);
+  --border-hover: rgba(238, 235, 227, 0.28);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 30px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+
+  --font-heading: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --glass-blur: none;
+
+  /* Los que usa el markup viejo de la reseña en estilos en línea */
+  --bg: #141412;
+  --text: var(--text-primary);
+}
+
+body {
+  background: var(--bg-dark);
+  font-family: var(--font-body);
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: #6366f1; color: #eeebe3; }
+
+/* Títulos: Archivo un poco angosto y apretado, como en la home */
+:is(h1, h2, h3, h4,
+    .portal-h2, .portal-marca, .admin-login-marca, .admin-login-titulo,
+    .admin-topbar h1, .admin-card h2, .admin-card h3) {
+  font-family: var(--font-heading);
+  font-variation-settings: "wdth" 86;
+  letter-spacing: -0.02em;
+}
+
+/* Etiquetas chicas en mono */
+:is(.portal-tag, .admin-badge, .admin-estado, .portal-badge-estado,
+    .resena-admin-chip, .admin-badge-destacado, .portal-url) {
+  font-family: var(--f-mono);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Superficies: menos vidrio, esquinas más secas ---------- */
+:is(.admin-login-card, .admin-card, .admin-kpi, .admin-panel-alta, .res-proyecto,
+    .admin-vacio, .admin-tabla-wrap, .admin-cliente, .admin-aviso-setup,
+    .admin-aviso-revisar, .resena-admin, .cobros-plan,
+    .portal-card, .portal-resumen-caja, .portal-etapa, .portal-espera, .pilar-card,
+    .portal-precio, .portal-plan-fijo, .portal-avance-card, .portal-app-aviso,
+    .portal-final) {
+  border-radius: 6px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:is(.portal-etapa-ico, .portal-nav-btn, .admin-tab, .pestana-switch) { border-radius: 4px; }
+:is(.portal-nav, .admin-tabbar) { border-radius: 8px; }
+
+.portal-body .btn,
+.btn {
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.btn-primary,
+.portal-body .btn-primary { background: #6366f1; color: #fff; box-shadow: none; }
+.btn-primary:hover,
+.portal-body .btn-primary:hover { background: #5457e5; }
+
+/* Degradés de color que eran del sitio viejo: pasan a planos */
+:is(.portal-barra i, .portal-avance-barra i, .res-barra-fill) { background: #6366f1; }
+:is(.portal-final, .portal-precio, .portal-app-aviso) {
+  background: rgba(99, 102, 241, 0.08);
+}
+
+/* Campos de formulario */
+:is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  border-radius: 4px;
+  font-family: var(--font-body);
+}
+:is(input, select, textarea):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 1px;
+}
+
+/* ---------- Panel: acceso ---------- */
+.admin-login {
+  background:
+    linear-gradient(rgba(238, 235, 227, 0.035) 1px, transparent 1px) 0 0 / 100% 56px,
+    var(--bg-dark);
+}
+.admin-login-card {
+  background: #161614;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.admin-login-titulo { font-size: 30px; font-weight: 800; }
+.admin-topbar {
+  background: rgba(14, 14, 12, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------- Portal del cliente ---------- */
+.portal-top {
+  background: rgba(14, 14, 12, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+.portal-marca-punto { background: #6366f1; box-shadow: none; }
+
+@media (max-width: 860px) {
+  .portal-nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: #1b1b18; }
+}
+
+/* ==========================================================================
+   Reseña (resena.html): página clara, como la home
+   ========================================================================== */
+.pagina-resena {
+  --bg-dark: #eeebe3;
+  --bg-surface: rgba(14, 14, 12, 0.03);
+  --bg-surface-opaque: #f6f4ee;
+  --text-primary: #0e0e0c;
+  --text-secondary: #3d3b35;
+  --text-muted: #6c685e;
+  --border: rgba(14, 14, 12, 0.16);
+  --border-hover: rgba(14, 14, 12, 0.32);
+  --primary: #6366f1;
+  background: #eeebe3;
+  color: #0e0e0c;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.resena-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px clamp(16px, 4vw, 56px);
+  border-bottom: 1px solid var(--border);
+}
+.resena-marca {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  font-variation-settings: "wdth" 86;
+  letter-spacing: -0.02em;
+}
+.resena-marca span { color: #6366f1; }
+.resena-top .mono,
+.resena-pie .mono,
+.resena-k {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.resena-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(36px, 7vw, 96px) clamp(16px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.resena-intro h1 {
+  font-size: clamp(44px, 6.4vw, 92px);
+  line-height: 0.92;
+  font-weight: 800;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -0.035em;
+  margin: 14px 0 22px;
+}
+.resena-intro h1 em { font-style: normal; color: #6366f1; }
+.resena-intro p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 34ch;
+}
+.resena-form {
+  display: grid;
+  gap: 22px;
+}
+.resena-campo { display: grid; gap: 8px; position: relative; }
+.resena-campo label {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.resena-campo label b { color: #6366f1; font-weight: 500; }
+.resena-campo :is(input, textarea, select) {
+  width: 100%;
+  padding: 14px 0;
+  font-size: 18px;
+  font-family: var(--font-body);
+  color: #0e0e0c;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-hover);
+  border-radius: 0;
+  transition: border-color 0.2s ease;
+}
+.resena-campo textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+.resena-campo :is(input, textarea)::placeholder { color: #a39e92; }
+.resena-campo :is(input, textarea, select):focus { outline: none; border-bottom-color: #6366f1; }
+.resena-campo :is(input, textarea, select):focus-visible { outline: none; box-shadow: 0 2px 0 #6366f1; }
+
+/* Estrellas: el select sigue existiendo (resena.js lee su valor) pero se
+   maneja con cinco botones */
+.resena-estrellas { display: flex; gap: 6px; }
+.resena-estrellas button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: rgba(14, 14, 12, 0.2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.resena-estrellas button svg { width: 22px; height: 22px; }
+.resena-estrellas button.on { color: #f5b301; border-color: rgba(245, 179, 1, 0.45); }
+.resena-estrellas button:hover { transform: translateY(-2px); }
+.resena-estrellas button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+.resena-estrellas-txt { font-family: var(--f-mono); font-size: 13px; color: var(--text-muted); margin-left: 8px; align-self: center; }
+.resena-campo .resena-select-oculto {
+  position: absolute;
+  width: 1px; height: 1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.resena-enviar {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 26px;
+  margin-top: 6px;
+  background: #0e0e0c;
+  color: #eeebe3;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.resena-enviar:hover { background: #6366f1; transform: translateY(-1px); }
+.resena-enviar[disabled] { opacity: 0.5; cursor: not-allowed; }
+.resena-enviar svg { width: 18px; height: 18px; }
+
+.resena-exito { text-align: left; }
+.resena-exito h2 {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1;
+  font-weight: 800;
+  margin: 14px 0 16px;
+}
+.resena-exito p { color: var(--text-secondary); font-size: 17px; margin-bottom: 26px; max-width: 42ch; }
+.resena-exito p strong { color: #6366f1; }
+
+.resena-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px clamp(16px, 4vw, 56px);
+  border-top: 1px solid var(--border);
+}
+.resena-pie a:hover { color: #6366f1; }
+
+.hidden { display: none !important; }
+
+@media (max-width: 860px) {
+  .resena-main { grid-template-columns: 1fr; padding-top: 36px; }
+  .resena-intro h1 { font-size: clamp(44px, 13vw, 72px); }
+  .resena-intro p { font-size: 16px; }
+  .resena-enviar { justify-self: stretch; justify-content: center; }
+  .resena-pie { flex-direction: column; gap: 6px; }
+}
+
+.resena-estrellas { flex-wrap: wrap; align-items: center; }
+.resena-estrellas-txt { white-space: nowrap; }
+@media (max-width: 400px) {
+  .resena-estrellas button { width: 40px; height: 40px; }
+  .resena-estrellas-txt { flex-basis: 100%; margin: 4px 0 0; }
+}

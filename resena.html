@@ -9,36 +9,38 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/portal.css">
+    <link rel="stylesheet" href="/css/v3-app.css">
 </head>
-<body class="portal-body">
-    <header class="portal-header">
-        <div class="container portal-header-inner">
-            <a href="/" class="portal-logo" title="Ir al sitio público">
-                Ariel<span class="portal-logo-punto">.</span>Dev
-            </a>
-            <span class="portal-tag">Opinión de Cliente</span>
-        </div>
+<body class="pagina-resena">
+    <header class="resena-top">
+        <a href="/" class="resena-marca" title="Ir al sitio">Ariel<span>.</span>Dev</a>
+        <span class="mono">Reseña de cliente</span>
     </header>
 
-    <main class="container" style="max-width: 600px; padding-top: 40px; padding-bottom: 60px;">
-        <div class="portal-card" id="card-form-resena">
-            <h1 class="portal-h2 resena-titulo"><svg class="pico pico-sm" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg> Dejanos tu Reseña</h1>
-            <p class="portal-muted text-center mb-4" style="font-size:0.92rem;">
-                ¡Gracias por haber trabajado conmigo! Tu opinión es fundamental para seguir mejorando y se mostrará destacada en mi sitio web.
-            </p>
+    <main class="resena-main">
+        <div class="resena-intro">
+            <span class="resena-k">Gracias por confiar</span>
+            <h1>¿Cómo fue trabajar <em>juntos?</em></h1>
+            <p>Tu opinión me ayuda a mejorar y, una vez que la reviso, aparece en arieldev.com para que otros negocios sepan qué esperar.</p>
+        </div>
 
-            <form id="form-publico-resena">
-                <div class="form-group" style="margin-bottom:16px;">
-                    <label for="resena-nombre" style="font-weight:700;">Tu Nombre y Apellido <span style="color:#ef4444;">*</span></label>
-                    <input type="text" id="resena-nombre" class="w-full" required placeholder="Ej: Mariano López" style="padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+        <div id="card-form-resena">
+            <form id="form-publico-resena" class="resena-form">
+                <div class="resena-campo">
+                    <label for="resena-nombre">Nombre y apellido <b>*</b></label>
+                    <input type="text" id="resena-nombre" required maxlength="100" autocomplete="name" placeholder="Mariano López">
                 </div>
 
-                <div class="form-group" style="margin-bottom:16px;">
-                    <label for="resena-estrellas" style="font-weight:700;">Calificación <span style="color:#ef4444;">*</span></label>
-                    <select id="resena-estrellas" class="w-full" style="padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:1rem;">
+                <div class="resena-campo">
+                    <label id="lbl-estrellas">Calificación <b>*</b></label>
+                    <div class="resena-estrellas" role="group" aria-labelledby="lbl-estrellas">
+                        <button type="button" data-v="1" aria-label="1 de 5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button><button type="button" data-v="2" aria-label="2 de 5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button><button type="button" data-v="3" aria-label="3 de 5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button><button type="button" data-v="4" aria-label="4 de 5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button><button type="button" data-v="5" aria-label="5 de 5"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button>
+                        <span class="resena-estrellas-txt" id="estrellas-txt">5 — Excelente</span>
+                    </div>
+                    <select id="resena-estrellas" class="resena-select-oculto" tabindex="-1" aria-hidden="true">
                         <option value="5">5 — Excelente</option>
                         <option value="4">4 — Muy bueno</option>
                         <option value="3">3 — Bueno</option>
@@ -47,37 +49,35 @@
                     </select>
                 </div>
 
-                <div class="form-group" style="margin-bottom:16px;">
-                    <label for="resena-empresa" style="font-weight:700;">Tu Proyecto / Empresa (Opcional)</label>
-                    <input type="text" id="resena-empresa" class="w-full" placeholder="Ej: López Odontología" style="padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+                <div class="resena-campo">
+                    <label for="resena-empresa">Proyecto o empresa</label>
+                    <input type="text" id="resena-empresa" maxlength="100" autocomplete="organization" placeholder="López Odontología">
                 </div>
 
-                <div class="form-group" style="margin-bottom:20px;">
-                    <label for="resena-comentario" style="font-weight:700;">Tu Opinión / Comentario <span style="color:#ef4444;">*</span></label>
-                    <textarea id="resena-comentario" class="w-full" rows="4" required placeholder="Contame cómo fue tu experiencia desarrollando tu sitio web…" style="padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text);"></textarea>
+                <div class="resena-campo">
+                    <label for="resena-comentario">Tu opinión <b>*</b></label>
+                    <textarea id="resena-comentario" rows="4" required maxlength="1000" placeholder="Contame cómo fue la experiencia: qué te sirvió, cómo fue la comunicación, cómo quedó la página…"></textarea>
                 </div>
 
-                <button type="submit" id="btn-enviar-publico" class="btn btn-primary w-full" style="padding:14px; font-size:1rem; font-weight:700;">
-                    <svg class="pico pico-sm" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg> Publicar mi Reseña
+                <button type="submit" id="btn-enviar-publico" class="resena-enviar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg> Publicar mi reseña
                 </button>
             </form>
         </div>
 
-        <div class="portal-card hidden text-center" id="card-exito-resena">
-            <div class="resena-exito-ico"><svg class="pico pico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.6"/></svg></div>
-            <h2 class="portal-h2" style="margin-bottom:8px;">¡Muchas Gracias por tu Reseña!</h2>
-            <p class="portal-muted mb-4" style="font-size:0.95rem;">
-                Tu comentario fue recibido correctamente. Lo reviso y en breve aparece en mi página web en <strong style="color:var(--primary);">arieldev.com</strong>.
-            </p>
-            <a href="/" class="btn btn-primary" style="display:inline-block;">Volver a la página principal</a>
+        <div class="resena-exito hidden" id="card-exito-resena">
+            <span class="resena-k">Recibida</span>
+            <h2>¡Gracias por tu reseña!</h2>
+            <p>La reviso y en breve aparece en <strong>arieldev.com</strong>.</p>
+            <a href="/" class="resena-enviar">Volver a la página</a>
         </div>
     </main>
 
-    <footer class="portal-footer">
-        <p class="portal-muted">Ariel.Dev · Desarrollo Web Profesional</p>
+    <footer class="resena-pie">
+        <span class="mono">Ariel.Dev · Córdoba</span>
+        <a href="/" class="mono">arieldev.com</a>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script src="/sweetalert2.all.min.js" defer></script>
     <script type="module" src="/js/resena.js"></script>
 </body>

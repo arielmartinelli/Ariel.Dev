@@ -7,6 +7,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-publico-resena");
   if (!form) return;
 
+  // Estrellas: cinco botones que manejan el <select> oculto, que es lo que
+  // se lee al enviar.
+  const select = document.getElementById("resena-estrellas");
+  const txt = document.getElementById("estrellas-txt");
+  const estrellas = [...document.querySelectorAll(".resena-estrellas button")];
+  const marcar = (v) => {
+    select.value = String(v);
+    estrellas.forEach((b) => {
+      const on = Number(b.dataset.v) <= v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(Number(b.dataset.v) === v));
+    });
+    if (txt) txt.textContent = select.options[select.selectedIndex]?.textContent || "";
+  };
+  estrellas.forEach((b) => b.addEventListener("click", () => marcar(Number(b.dataset.v))));
+  marcar(Number(select.value) || 5);
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -54,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.disabled = false;
       /* innerHTML: el ícono es un <svg>, no texto. El string es literal
          nuestro, no entra nada de afuera. */
-      btn.innerHTML = `${ico("estrella", "pico pico-sm", { relleno: true })} Publicar mi Reseña`;
+      btn.innerHTML = `${ico("estrella", "pico pico-sm", { relleno: true })} Publicar mi reseña`;
     }
   });
 });
