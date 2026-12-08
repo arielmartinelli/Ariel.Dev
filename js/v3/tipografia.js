@@ -8,7 +8,8 @@
  * normal. Las palabras van en bloques sin corte, así en el celular el
  * titular sigue partiendo por palabras y no por letras.
  *
- * Sin puntero (celular) las letras "respiran": una ola lenta las recorre.
+ * Sin mouse (celular) quedan quietas: al ensancharse empujaban el renglón.
+ * Con mouse quieto fuera de la página, una ola lenta las recorre.
  * Con «reducir movimiento», nada se mueve.
  */
 
@@ -43,7 +44,10 @@ export function animarLetras(contenedor, { radio = 220, anchoMax = 125, pesoBase
   if (!letras.length) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  // Solo con mouse. En el celular las letras quedan quietas: al cambiar de
+  // ancho movían el resto del renglón y el titular daba saltos.
   const finoPuntero = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!finoPuntero) return;
   let px = -9999, py = -9999, activo = false, visible = true, raf = 0;
   const actual = letras.map(() => ({ w: 100, p: pesoBase }));
 
