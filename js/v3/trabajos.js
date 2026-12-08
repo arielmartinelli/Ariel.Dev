@@ -8,8 +8,9 @@
  * Celular: una rueda de teléfonos con la captura en vista mobile
  * (public/images/movil/<id>.webp). La del medio queda grande y de frente;
  * las demás giran alrededor de un punto debajo y se achican. Se pasa con el
- * dedo o con las flechas. Tocar una de costado la trae al medio; tocar la
- * del medio abre el sitio.
+ * dedo o con las flechas, y es infinita: después de la última vuelve la
+ * primera. La sexta carta lleva a /proyectos. Tocar una de costado la trae
+ * al medio; tocar la del medio abre el sitio.
  *
  * Si falta una captura, se muestra la inicial del proyecto.
  */
@@ -70,6 +71,12 @@ export function pintarTrabajos(proyectos) {
   const lista = proyectos.slice(0, EN_PORTADA);
   const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
+    <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">
+      <div class="obra-tel"><div class="obra-pantalla obra-todas-pantalla">
+        <b>${proyectos.length}</b><span>páginas publicadas</span>
+        <em class="boton boton-senal">Ver todas</em>
+      </div></div>
+    </a>
     <div class="obra-final">
       <p>${resto ? `Y ${resto} más.` : "Esos son todos, por ahora."}</p>
       <a class="boton boton-borde" href="/proyectos">Ver los ${proyectos.length} proyectos</a>
@@ -127,9 +134,12 @@ function rueda(pista, lista, total) {
   const cartas = [...pista.querySelectorAll(".obra")];
   const n = cartas.length;
   if (!pie || !n) return;
+  // Datos de cada carta para el texto de abajo (la última es «Ver todas»).
+  const datos = [...lista.map((p) => ({ titulo: p.title || "", cat: etiqueta(p.category) })),
+    { titulo: `${total} páginas publicadas`, cat: "Tocá para ver todas" }];
 
   pie.innerHTML = `
-    <div class="rueda-info"><span class="mono" id="rueda-num"></span><b id="rueda-titulo"></b><span id="rueda-cat"></span><p id="rueda-desc"></p></div>
+    <div class="rueda-info"><span class="mono" id="rueda-num"></span><b id="rueda-titulo"></b><span id="rueda-cat"></span></div>
     <div class="rueda-botones">
       <button type="button" id="rueda-ant" aria-label="Trabajo anterior">${ICONO("M15 6l-6 6 6 6")}</button>
       <a class="boton boton-borde" href="/proyectos">Ver los ${total} proyectos</a>
@@ -137,12 +147,16 @@ function rueda(pista, lista, total) {
     </div>`;
   const $ = (id) => document.getElementById(id);
 
+  // La rueda es infinita: pos crece o baja sin tope y cada carta se ubica
+  // en la vuelta más cercana. Después de la última viene otra vez la primera.
+  const modulo = (x) => ((x % n) + n) % n;
+  const distancia = (i, p) => { let d = modulo(i - p); if (d > n / 2) d -= n; return d; };
   let pos = 0, meta = 0, raf = 0, actual = -1;
 
   const pintar = () => {
     if (!esCelular()) { cartas.forEach((c) => { c.style.cssText = ""; }); return; }
     cartas.forEach((c, i) => {
-      const d = i - pos, a = Math.abs(d);
+      const d = distancia(i, pos), a = Math.abs(d);
       c.style.transform = `rotate(${(d * 12).toFixed(2)}deg) scale(${Math.max(0.7, 1 - a * 0.14).toFixed(3)})`;
       // Solo se ven la del medio y una a cada lado: las de más afuera
       // asomaban giradas por debajo, como cartas rotas.
@@ -151,16 +165,12 @@ function rueda(pista, lista, total) {
       c.style.filter = a > 0.4 ? `brightness(${(1 - Math.min(a, 2) * 0.28).toFixed(2)})` : "";
       c.style.pointerEvents = a > 1.4 ? "none" : "";
     });
-    const i = Math.round(Math.max(0, Math.min(n - 1, pos)));
+    const i = modulo(Math.round(pos));
     if (i !== actual) {
       actual = i;
-      const p = lista[i];
       $("rueda-num").textContent = `${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
-      $("rueda-titulo").textContent = p.title || "";
-      $("rueda-cat").textContent = etiqueta(p.category);
-      $("rueda-desc").textContent = p.description || "";
-      $("rueda-ant").disabled = i === 0;
-      $("rueda-sig").disabled = i === n - 1;
+      $("rueda-titulo").textContent = datos[i].titulo;
+      $("rueda-cat").textContent = datos[i].cat;
     }
   };
 
@@ -171,7 +181,7 @@ function rueda(pista, lista, total) {
     pintar();
     if (pos !== meta) raf = requestAnimationFrame(animar);
   };
-  const ir = (i) => { meta = Math.max(0, Math.min(n - 1, i)); if (!raf) raf = requestAnimationFrame(animar); };
+  const ir = (destino) => { meta = destino; if (!raf) raf = requestAnimationFrame(animar); };
 
   $("rueda-ant").addEventListener("click", () => ir(Math.round(meta) - 1));
   $("rueda-sig").addEventListener("click", () => ir(Math.round(meta) + 1));
@@ -189,13 +199,10 @@ function rueda(pista, lista, total) {
     if (!arrastrando) return;
     const dx = e.clientX - x0;
     if (Math.abs(dx) > 6) movio = true;
-    let p = p0 - dx / (ancho() * 0.85);
-    if (p < 0) p *= 0.35; // se resiste en las puntas
-    if (p > n - 1) p = n - 1 + (p - (n - 1)) * 0.35;
     const t = performance.now();
     vel = (e.clientX - ultX) / Math.max(1, t - ultT);
     ultX = e.clientX; ultT = t;
-    pos = meta = p;
+    pos = meta = p0 - dx / (ancho() * 0.85);
     pintar();
   }, { passive: true });
   const soltar = () => {
@@ -211,8 +218,8 @@ function rueda(pista, lista, total) {
     if (!esCelular()) return;
     const carta = e.target.closest(".obra");
     if (!carta) return;
-    const i = Number(carta.dataset.i);
-    if (movio || i !== Math.round(pos)) { e.preventDefault(); e.stopPropagation(); if (!movio) ir(i); }
+    const d = distancia(Number(carta.dataset.i), pos);
+    if (movio || Math.abs(d) > 0.5) { e.preventDefault(); e.stopPropagation(); if (!movio) ir(Math.round(pos + d)); }
   }, true);
 
   window.addEventListener("resize", pintar, { passive: true });

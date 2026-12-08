@@ -490,6 +490,7 @@ ul, ol { list-style: none; }
 .obra:hover .obra-marco { transform: translateY(-6px); }
 .obra:hover .obra-pc img { transform: scale(1.03); }
 .obra-tel { display: none; }
+.obra-todas { display: none; }
 .obra-inicial { display: grid; place-items: center; width: 100%; height: 100%; font-size: 64px; font-weight: 800; color: #3a3a35; }
 .obra-datos { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; }
 .obra-datos .mono { color: var(--senal-claro); }
@@ -689,7 +690,7 @@ ul, ol { list-style: none; }
   .hero-scroll { display: none; }
   .hero-meta .solo-pc { display: none; }
 
-  .seccion-cabeza { grid-template-columns: 1fr; gap: 10px; }
+  .seccion-cabeza, .seccion-cabeza.sin-num { grid-template-columns: 1fr; gap: 10px; }
   .seccion-nota { text-align: left; }
 
   .servicio { grid-template-columns: 1fr 34px; gap: 8px 14px; }
@@ -792,8 +793,18 @@ ul, ol { list-style: none; }
   .obra-pantalla { width: 100%; height: 100%; border-radius: 24px; overflow: hidden; background: #1b1b18; }
   .obra-pantalla img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
   .rueda-pie { position: relative; z-index: 200; display: grid; gap: 16px; margin-top: 8px; padding: 0 var(--gutter); text-align: center; justify-items: center; background: var(--tinta); }
-  .rueda-info { display: grid; gap: 4px; min-height: calc(64px + 4 * 1.45em); align-content: start; }
-  .rueda-info p { color: #c9c4b8; font-size: 14.5px; line-height: 1.45; max-width: 34ch; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .rueda-info { display: grid; gap: 4px; min-height: 80px; align-content: start; }
+  .rueda-info b { min-height: 1.15em; }
+  /* sexta carta: «19 páginas publicadas · Ver todas» */
+  .trabajos-pista .obra-todas { display: flex; }
+  .obra-todas-pantalla {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    text-align: center; padding: 16px;
+    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--senal) 35%, #1b1b18), #111110 70%);
+  }
+  .obra-todas-pantalla b { font-size: 72px; line-height: .9; font-weight: 800; letter-spacing: -0.05em; font-variation-settings: "wdth" 80; }
+  .obra-todas-pantalla span { color: #c9c4b8; font-size: 15px; }
+  .obra-todas-pantalla .boton { margin-top: 16px; padding: 12px 20px; font-size: 14px; font-style: normal; }
   .rueda-info .mono { color: var(--senal-claro); }
   .rueda-info b { font-size: 22px; letter-spacing: -0.02em; line-height: 1.15; }
   .rueda-info span:last-child { color: #8f8a7e; font-size: 14px; }
