@@ -73,6 +73,16 @@ export function invalidarCache() {
   cache.categories = null;
 }
 
+/**
+ * Deja una lista como la vigente (memoria + localStorage). La usa el panel
+ * para mostrar un cambio al instante, antes de que conteste el servidor.
+ */
+export function fijarProyectos(lista) {
+  cache.projects = lista;
+  cache.projectsAt = Date.now();
+  escribirLocal(CLAVE_PROYECTOS, lista);
+}
+
 function cacheVigente(sello) {
   return sello && Date.now() - sello < TTL_CACHE_MS;
 }
@@ -427,6 +437,12 @@ export async function updateProject(project) {
         error: "No se actualizó ninguna fila. El proyecto pudo haber sido eliminado.",
       };
     }
+    // La copia local queda igual a lo guardado: si no, la próxima lectura
+    // (que sale del localStorage) mostraría el estado viejo.
+    const local = leerLocal(CLAVE_PROYECTOS, null);
+    if (Array.isArray(local)) {
+      escribirLocal(CLAVE_PROYECTOS, local.map((p) => (p.id === project.id ? { ...p, ...project } : p)));
+    }
     return { ok: true, persistido: true, data };
   } catch (e) {
     console.error("Error al actualizar proyecto:", e?.message || e);
@@ -455,21 +471,23 @@ export async function reorderProjects(orderedProjects) {
   invalidarCache();
 
   const orderMap = {};
+  const cambiados = [];
   orderedProjects.forEach((p, index) => {
+    if (p.position !== index) cambiados.push(p);
     p.position = index;
     orderMap[p.id] = index;
   });
   escribirLocal(CLAVE_ORDEN_PROYECTOS, orderMap);
 
+  /* Solo los que cambiaron de lugar, y todos a la vez. Antes se mandaban
+     los 19, uno detrás del otro: mover una tarjeta un puesto tardaba
+     varios segundos. */
   let algunError = false;
   try {
-    for (const p of orderedProjects) {
-      const { error } = await supabase
-        .from("projects")
-        .update({ position: p.position })
-        .eq("id", p.id);
-      if (error) algunError = true;
-    }
+    const resultados = await Promise.all(cambiados.map((p) =>
+      supabase.from("projects").update({ position: p.position }).eq("id", p.id)
+    ));
+    algunError = resultados.some((r) => r.error);
   } catch (e) {
     algunError = true;
   }

@@ -12,7 +12,7 @@
  */
 
 import {
-  getProjects, addProject, updateProject, deleteProject, reorderProjects,
+  getProjects, addProject, updateProject, deleteProject, reorderProjects, fijarProyectos,
   getCategories, addCategory, deleteCategory,
 } from "./projects.js";
 import { escapeHtml, safeUrl, sanitizeText, LIMITS } from "./security.js";
@@ -227,10 +227,12 @@ function salirDeEdicion() {
    Lista de proyectos
    ========================================================================== */
 let arrastreOrigenIndex = null;
+let listaActual = [];   // lo que está dibujado ahora en el panel
 
-async function pintarProyectos({ forzar = true } = {}) {
+async function pintarProyectos({ forzar = true, lista = null } = {}) {
   const cont = $("lista-proyectos");
-  const proyectos = await getProjects({ forzar });
+  const proyectos = lista || await getProjects({ forzar });
+  listaActual = proyectos;
 
   cont.innerHTML = "";
 
@@ -342,7 +344,7 @@ async function pintarProyectos({ forzar = true } = {}) {
 const MAX_PORTADA = 5;
 
 async function hayLugarEnPortada(idActual = null) {
-  const lista = await getProjects();
+  const lista = listaActual.length ? listaActual : await getProjects();
   const marcados = lista.filter((p) => p.isFeatured && p.id !== idActual);
   if (marcados.length < MAX_PORTADA) return true;
   avisar(
@@ -356,9 +358,18 @@ async function hayLugarEnPortada(idActual = null) {
 async function toggleDestacado(proyecto) {
   const nuevoEstado = !proyecto.isFeatured;
   if (nuevoEstado && !(await hayLugarEnPortada(proyecto.id))) return;
+
+  /* Se dibuja el cambio YA y se guarda por detrás. Antes se esperaba al
+     servidor y después se volvía a pedir la lista entera. */
+  const anterior = listaActual;
+  const nueva = anterior.map((p) => (p.id === proyecto.id ? { ...p, isFeatured: nuevoEstado } : p));
+  fijarProyectos(nueva);
+  pintarProyectos({ lista: nueva });
+
   const res = await updateProject({ ...proyecto, isFeatured: nuevoEstado });
-  await refrescarPortfolio({ forzar: false });
   if (!res.ok) {
+    fijarProyectos(anterior);
+    pintarProyectos({ lista: anterior });
     avisar("No se pudo cambiar la portada", res.error || "Intentá de nuevo.", "error");
     return;
   }
@@ -391,8 +402,12 @@ async function moverOrden(proyectos, fromIndex, toIndex) {
   const [removido] = listaClon.splice(fromIndex, 1);
   listaClon.splice(toIndex, 0, removido);
 
-  const res = await reorderProjects(listaClon);
-  await refrescarPortfolio({ forzar: false });
+  // Igual que la estrella: primero se ve, después se guarda. A guardar van
+  // copias con el lugar viejo (así se sabe cuáles cambiaron); lo dibujado ya
+  // lleva el lugar nuevo, para que un segundo movimiento rápido compare bien.
+  const aGuardar = listaClon.map((p) => ({ ...p }));
+  pintarProyectos({ lista: listaClon.map((p, i) => ({ ...p, position: i })) });
+  const res = await reorderProjects(aGuardar);
 
   if (res.ok) {
     anunciar("Orden de proyectos actualizado.");
