@@ -24,6 +24,17 @@ export function dominioDe(url) {
   try { return new URL(String(url)).hostname.replace(/^www\./, ""); } catch { return ""; }
 }
 
+/**
+ * Barra de arriba del teléfono: hora, isla, señal y batería. Tiene su propio
+ * lugar, y la captura empieza debajo: antes la isla tapaba logos y menús.
+ */
+const hora = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const barraEstado = () => `<div class="obra-estado" aria-hidden="true">
+        <span data-hora>${hora()}</span><i></i>
+        <span><svg viewBox="0 0 32 11" fill="currentColor"><rect x="0" y="7" width="2" height="4" rx=".6"/><rect x="3" y="5" width="2" height="6" rx=".6"/><rect x="6" y="2.5" width="2" height="8.5" rx=".6"/><rect x="9" y="0" width="2" height="11" rx=".6"/><rect x="14.5" y=".5" width="15" height="10" rx="2.8" fill="none" stroke="currentColor" opacity=".5"/><rect x="16" y="2" width="10" height="7" rx="1.5"/><rect x="30.5" y="3.7" width="1.3" height="3.6" rx=".6" opacity=".5"/></svg></span>
+      </div>`;
+setInterval(() => document.querySelectorAll("[data-hora]").forEach((e) => { e.textContent = hora(); }), 20000);
+
 /** Una tarjeta: marco de PC + teléfono (el CSS muestra uno u otro). */
 export function tarjeta(p, i) {
   const titulo = escapeHtml(p.title);
@@ -40,7 +51,7 @@ export function tarjeta(p, i) {
         <div class="obra-barra"><i></i><i></i><i></i><span>${escapeHtml(dominioDe(url))}</span></div>
         <div class="obra-pc"><img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(id, "pc")) : ""}"></div>
       </div>
-      <div class="obra-tel"><div class="obra-pantalla">
+      <div class="obra-tel">${barraEstado()}<div class="obra-pantalla">
         <img src="/images/movil/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(id, "movil")) : ""}" draggable="false">
       </div></div>
       <div class="obra-datos">
@@ -91,7 +102,7 @@ export function pintarTrabajos(proyectos) {
   const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
     <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">
-      <div class="obra-tel"><div class="obra-pantalla obra-todas-pantalla">
+      <div class="obra-tel">${barraEstado()}<div class="obra-pantalla obra-todas-pantalla">
         <b>${proyectos.length}</b><span>páginas publicadas</span>
         <em class="boton boton-senal">Ver todas</em>
       </div></div>
