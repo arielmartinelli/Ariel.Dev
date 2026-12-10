@@ -106,7 +106,11 @@ $("form-login").addEventListener("submit", async (e) => {
   }
 });
 
-$("btn-logout").addEventListener("click", async () => {
+const botones = (accion) => document.querySelectorAll(`[data-panel="${accion}"]`);
+
+botones("salir").forEach((b) => b.addEventListener("click", cerrarSesion));
+
+async function cerrarSesion() {
   const ok = await confirmar({
     titulo: "¿Cerrar sesión?",
     texto: "Vas a volver a la pantalla de acceso.",
@@ -121,7 +125,38 @@ $("btn-logout").addEventListener("click", async () => {
     $("login-email").value = "";
     volverAlLogin();
   }
-});
+}
+
+/* Modo claro y menú achicado. Se recuerdan en este navegador; al cargar los
+   aplica public/panel-previo.js, antes de que se dibuje la página. */
+function recordar(clave, valor) {
+  try { localStorage.setItem(clave, valor); } catch { /* modo privado: dura lo que dure la pestaña */ }
+}
+
+function nombrarBotones() {
+  const claro = document.body.classList.contains("light-theme");
+  const chica = document.body.classList.contains("barra-chica");
+  const poner = (accion, texto) => botones(accion).forEach((b) => {
+    b.title = texto;
+    b.setAttribute("aria-label", texto);
+    const t = b.querySelector(".admin-tab-texto");
+    if (t) t.textContent = texto;
+  });
+  poner("tema", claro ? "Modo oscuro" : "Modo claro");
+  poner("achicar", chica ? "Agrandar menú" : "Achicar menú");
+}
+nombrarBotones();
+
+botones("tema").forEach((b) => b.addEventListener("click", () => {
+  const claro = document.body.classList.toggle("light-theme");
+  document.body.classList.toggle("dark-theme", !claro);
+  recordar("panel-tema", claro ? "claro" : "oscuro");
+  nombrarBotones();
+}));
+botones("achicar").forEach((b) => b.addEventListener("click", () => {
+  recordar("panel-barra", document.body.classList.toggle("barra-chica") ? "chica" : "grande");
+  nombrarBotones();
+}));
 
 /**
  * Vuelve a la pantalla de acceso.

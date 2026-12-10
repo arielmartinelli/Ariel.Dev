@@ -32,11 +32,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Rutas absolutas: /admin no debe depender de la carpeta actual. -->
-    <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/admin.css">
-    <link rel="stylesheet" href="/css/v3-app.css">
+    <link rel="stylesheet" href="/css/pagina-admin.css">
 </head>
 <body class="dark-theme admin-body">
+    <script src="/panel-previo.js"></script>
 
     <a href="#admin-main" class="skip-link">Saltar al contenido</a>
 
@@ -85,12 +84,8 @@
                     <button class="admin-icono-btn" id="btn-refrescar" title="Actualizar datos" aria-label="Actualizar datos">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                     </button>
-                    <a href="/" class="admin-icono-btn hide-mobile" title="Ver el sitio" aria-label="Ver el sitio">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    </a>
-                    <button class="admin-icono-btn peligro" id="btn-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                    </button>
+                    <button class="admin-icono-btn solo-celular" type="button" data-panel="tema"><svg class="ico-sol" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="ico-luna" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+                    <button class="admin-icono-btn peligro solo-celular" type="button" data-panel="salir" title="Cerrar sesión" aria-label="Cerrar sesión"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path></svg></button>
                 </div>
             </header>
 
@@ -402,34 +397,41 @@
                 <a href="/" class="admin-marca" title="Ir al sitio público">
                     Ariel<span class="admin-marca-punto">.</span>Dev
                 </a>
-                <button class="admin-tab activo" data-vista="resumen" type="button" aria-current="page">
+                <button class="admin-tab activo" data-vista="resumen" title="Resumen" type="button" aria-current="page">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
                     <span class="admin-tab-texto">Resumen</span>
                     <span class="admin-tab-punto" id="badge-pendientes" hidden></span>
                 </button>
 
-                <button class="admin-tab" data-vista="clientes" type="button">
+                <button class="admin-tab" data-vista="clientes" title="Clientes" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span class="admin-tab-texto">Clientes</span>
                     <span class="admin-tab-punto" id="badge-clientes" hidden></span>
                 </button>
 
-                <button class="admin-tab" data-vista="cobros" type="button">
+                <button class="admin-tab" data-vista="cobros" title="Cobros" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                     <span class="admin-tab-texto">Cobros</span>
                     <span class="admin-tab-punto alerta" id="badge-cobros" hidden></span>
                 </button>
 
-                <button class="admin-tab" data-vista="portfolio" type="button">
+                <button class="admin-tab" data-vista="portfolio" title="Portfolio" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                     <span class="admin-tab-texto">Portfolio</span>
                 </button>
 
-                <button class="admin-tab" data-vista="resenas" type="button">
+                <button class="admin-tab" data-vista="resenas" title="Reseñas" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                     <span class="admin-tab-texto">Reseñas</span>
                     <span class="admin-tab-punto" id="badge-resenas" hidden></span>
                 </button>
+
+                <div class="admin-tabbar-pie">
+                    <a class="admin-tab" href="/" title="Ver el sitio"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"></path></svg><span class="admin-tab-texto">Ver el sitio</span></a>
+                    <button class="admin-tab" type="button" data-panel="tema"><svg class="ico-sol" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="ico-luna" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span class="admin-tab-texto"></span></button>
+                    <button class="admin-tab" type="button" data-panel="achicar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path class="barra-flecha" d="M16 9.5L13.5 12l2.5 2.5"></path></svg><span class="admin-tab-texto">Achicar menú</span></button>
+                    <button class="admin-tab peligro" type="button" data-panel="salir" title="Cerrar sesión"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path></svg><span class="admin-tab-texto">Cerrar sesión</span></button>
+                </div>
             </nav>
         </div>
     </div>

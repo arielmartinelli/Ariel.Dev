@@ -1,0 +1,6 @@
+/* Las hojas de esta página, en orden: la última gana. Van en un solo archivo
+   porque al publicar, Vite separa las hojas que comparten varias páginas y las
+   carga primero: v3-app.css quedaba antes y los estilos viejos la pisaban. */
+@import "./styles.css";
+@import "./admin.css";
+@import "./v3-app.css";
