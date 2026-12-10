@@ -79,9 +79,6 @@
         <!-- Contenido -->
         <div class="admin-contenido">
             <header class="admin-topbar">
-                <a href="/" class="admin-marca" title="Ir al sitio público">
-                    Ariel<span class="admin-marca-punto">.</span>Dev
-                </a>
                 <h1 class="admin-titulo" id="admin-titulo">Resumen</h1>
 
                 <div class="admin-topbar-acciones">
@@ -113,26 +110,38 @@
                     </button>
 
                     <div class="admin-kpis">
-                        <div class="admin-kpi">
+                        <button type="button" class="admin-kpi" data-ir="cobros:pagado">
                             <span class="admin-kpi-label">Cobrado</span>
                             <span class="admin-kpi-valor verde" id="kpi-cobrado" data-esqueleto><span class="hueso" style="display:inline-block;width:5.5ch">&nbsp;</span></span>
                             <span class="admin-kpi-nota" id="kpi-cobrado-nota" data-esqueleto><span class="hueso" style="display:inline-block;width:11ch">&nbsp;</span></span>
-                        </div>
-                        <div class="admin-kpi">
+                        </button>
+                        <button type="button" class="admin-kpi" data-ir="cobros:pendiente">
                             <span class="admin-kpi-label">Por cobrar</span>
                             <span class="admin-kpi-valor ambar" id="kpi-pendiente" data-esqueleto><span class="hueso" style="display:inline-block;width:5.5ch">&nbsp;</span></span>
                             <span class="admin-kpi-nota" id="kpi-pendiente-nota" data-esqueleto><span class="hueso" style="display:inline-block;width:11ch">&nbsp;</span></span>
-                        </div>
-                        <div class="admin-kpi">
+                        </button>
+                        <button type="button" class="admin-kpi" data-ir="clientes">
                             <span class="admin-kpi-label">Proyectos activos</span>
                             <span class="admin-kpi-valor" id="kpi-activos" data-esqueleto><span class="hueso" style="display:inline-block;width:2.5ch">&nbsp;</span></span>
                             <span class="admin-kpi-nota" id="kpi-activos-nota" data-esqueleto><span class="hueso" style="display:inline-block;width:11ch">&nbsp;</span></span>
-                        </div>
-                        <div class="admin-kpi">
+                        </button>
+                        <button type="button" class="admin-kpi" data-ir="tareas">
                             <span class="admin-kpi-label">Tareas pendientes</span>
                             <span class="admin-kpi-valor violeta" id="kpi-tareas" data-esqueleto><span class="hueso" style="display:inline-block;width:2.5ch">&nbsp;</span></span>
                             <span class="admin-kpi-nota" id="kpi-tareas-nota" data-esqueleto><span class="hueso" style="display:inline-block;width:11ch">&nbsp;</span></span>
-                        </div>
+                        </button>
+                    </div>
+
+                    <!-- Quién tiene que mover cada proyecto: vos o el cliente. -->
+                    <div class="turnos">
+                        <section class="turno turno-mio" aria-labelledby="turno-ariel-titulo">
+                            <h2 class="admin-h2" id="turno-ariel-titulo">Te toca a vos <span id="turno-ariel-cuenta"></span></h2>
+                            <div id="turno-ariel"><div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-linea"></span></div></div>
+                        </section>
+                        <section class="turno" aria-labelledby="turno-cliente-titulo">
+                            <h2 class="admin-h2" id="turno-cliente-titulo">Esperando al cliente <span id="turno-cliente-cuenta"></span></h2>
+                            <div id="turno-cliente"><div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-linea"></span></div></div>
+                        </section>
                     </div>
 
                     <!--
@@ -142,7 +151,7 @@
                       progreso que ve el cliente en su portal.
                     -->
                     <div class="admin-seccion-head">
-                        <h2 class="admin-h2">Qué falta hacer</h2>
+                        <h2 class="admin-h2" id="titulo-tareas">Tareas por proyecto</h2>
                         <div class="admin-filtros" role="group" aria-label="Filtrar tareas">
                             <button class="admin-filtro activo" data-filtro-tareas="pendientes" type="button">Pendientes</button>
                             <button class="admin-filtro" data-filtro-tareas="hechas" type="button">Hechas</button>
@@ -161,7 +170,17 @@
                 <!-- ======================= CLIENTES ======================= -->
                 <section class="admin-vista hidden" id="vista-clientes">
                     <div class="admin-seccion-head">
-                        <h2 class="admin-h2">Clientes</h2>
+                        <div class="admin-herramientas">
+                        <div class="admin-filtros" role="group" aria-label="Filtrar clientes">
+                            <button class="admin-filtro activo" data-filtro-clientes="activos" type="button">Activos</button>
+                            <button class="admin-filtro" data-filtro-clientes="finalizados" type="button">Finalizados</button>
+                            <button class="admin-filtro" data-filtro-clientes="todos" type="button">Todos</button>
+                        </div>
+                        <label class="admin-buscar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                            <input type="search" id="buscar-clientes" placeholder="Buscar cliente o proyecto" aria-label="Buscar cliente o proyecto" autocomplete="off">
+                        </label>
+                        </div>
                         <button class="btn btn-primary btn-sm" id="btn-abrir-alta" type="button">+ Nuevo cliente</button>
                     </div>
 
@@ -181,6 +200,26 @@
                                 </div>
                             </div>
 
+                            <div class="admin-form-grid">
+                                <div class="form-group">
+                                    <label for="cli-demo">Link de la demo (Vercel)</label>
+                                    <input type="url" id="cli-demo" placeholder="https://cliente-demo.vercel.app">
+                                    <p class="admin-hint">Si lo cargás, el cliente ya ve «demo lista».</p>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cli-precio">Precio de producción (USD)</label>
+                                    <input type="number" id="cli-precio" min="0" step="1" value="0" inputmode="decimal">
+                                    <p class="admin-hint">El 50% de esto es el adelanto.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cli-whatsapp">WhatsApp (opcional)</label>
+                                <input type="tel" id="cli-whatsapp" maxlength="30" placeholder="5493511234567">
+                            </div>
+
+                            <details class="admin-mas">
+                                <summary>Descripción, documentos y tareas iniciales <span>opcional, también se cargan después</span></summary>
                             <div class="admin-form-grid">
                                 <div class="form-group">
                                     <label for="cli-brief">Descripción del proyecto / Brief escrito</label>
@@ -228,24 +267,7 @@
                                           placeholder="Diseño responsive adaptable a celulares&#10;Formulario de contacto directo a WhatsApp&#10;Integración de mapa interactivo"></textarea>
                                 <p class="admin-hint">Se crearán como el listado inicial de tareas que el cliente verá en su portal.</p>
                             </div>
-
-                            <div class="admin-form-grid">
-                                <div class="form-group">
-                                    <label for="cli-demo">Link de la demo (Vercel)</label>
-                                    <input type="url" id="cli-demo" placeholder="https://cliente-demo.vercel.app">
-                                    <p class="admin-hint">Si lo cargás, el cliente ya ve «demo lista».</p>
-                                </div>
-                                <div class="form-group">
-                                    <label for="cli-precio">Precio de producción (USD)</label>
-                                    <input type="number" id="cli-precio" min="0" step="1" value="0" inputmode="decimal">
-                                    <p class="admin-hint">El 50% de esto es el adelanto.</p>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="cli-whatsapp">WhatsApp (opcional)</label>
-                                <input type="tel" id="cli-whatsapp" maxlength="30" placeholder="5493511234567">
-                            </div>
+                            </details>
 
                             <div class="admin-form-acciones">
                                 <button type="submit" class="btn btn-primary" id="btn-crear-cliente">
@@ -254,12 +276,6 @@
                                 <button type="button" class="btn btn-outline" id="btn-cancelar-alta">Cancelar</button>
                             </div>
                         </form>
-                    </div>
-
-                    <div class="admin-filtros mb" role="group" aria-label="Filtrar clientes">
-                        <button class="admin-filtro activo" data-filtro-clientes="activos" type="button">Activos</button>
-                        <button class="admin-filtro" data-filtro-clientes="finalizados" type="button">Finalizados</button>
-                        <button class="admin-filtro" data-filtro-clientes="todos" type="button">Todos</button>
                     </div>
 
                     <div id="lista-clientes">
@@ -278,21 +294,27 @@
                             <span class="admin-kpi-valor verde" id="cob-cobrado">—</span>
                         </div>
                         <div class="admin-kpi">
-                            <span class="admin-kpi-label">Pendiente</span>
+                            <span class="admin-kpi-label">Por cobrar</span>
                             <span class="admin-kpi-valor ambar" id="cob-pendiente">—</span>
                         </div>
                         <div class="admin-kpi">
-                            <span class="admin-kpi-label">En proceso</span>
-                            <span class="admin-kpi-valor" id="cob-proceso">—</span>
+                            <span class="admin-kpi-label">A revisar</span>
+                            <span class="admin-kpi-valor" id="cob-revisar">—</span>
                         </div>
                     </div>
 
                     <div class="admin-seccion-head">
-                        <h2 class="admin-h2">Todos los cobros</h2>
+                        <div class="admin-herramientas">
                         <div class="admin-filtros" role="group" aria-label="Filtrar cobros">
-                            <button class="admin-filtro activo" data-filtro-cobros="todos" type="button">Todos</button>
-                            <button class="admin-filtro" data-filtro-cobros="pendiente" type="button">Pendientes</button>
-                            <button class="admin-filtro" data-filtro-cobros="pagado" type="button">Pagados</button>
+                            <button class="admin-filtro activo" data-filtro-cobros="todos" type="button">Todos <span></span></button>
+                            <button class="admin-filtro" data-filtro-cobros="revisar" type="button">A revisar <span></span></button>
+                            <button class="admin-filtro" data-filtro-cobros="pendiente" type="button">Por cobrar <span></span></button>
+                            <button class="admin-filtro" data-filtro-cobros="pagado" type="button">Pagados <span></span></button>
+                        </div>
+                        <label class="admin-buscar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                            <input type="search" id="buscar-cobros" placeholder="Buscar cobro" aria-label="Buscar cobro" autocomplete="off">
+                        </label>
                         </div>
                     </div>
 
@@ -306,105 +328,32 @@
 
                 <!-- ======================= PORTFOLIO ======================= -->
                 <section class="admin-vista hidden" id="vista-portfolio">
-                    <div class="admin-dos-columnas">
-
-                        <!-- Formulario de proyecto -->
-                        <div class="admin-card">
-                            <h2 class="admin-h2" id="proj-form-titulo">Cargar nuevo proyecto</h2>
-                            <form id="form-proyecto">
-                                <div class="form-group">
-                                    <label for="proj-title">Título *</label>
-                                    <input type="text" id="proj-title" required maxlength="120"
-                                           placeholder="Tienda de Calzados">
-                                </div>
-
-                                <div class="admin-form-grid">
-                                    <div class="form-group">
-                                        <label for="proj-category">Categoría</label>
-                                        <select id="proj-category" required></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="proj-demo">URL de la demo</label>
-                                        <input type="url" id="proj-demo" placeholder="https://ejemplo.com">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="proj-tags">Tecnologías y Librerías (separadas por coma o hacé clic abajo)</label>
-                                    <input type="text" id="proj-tags" placeholder="React, Node, CSS">
-                                    
-                                    <div style="margin-top: 10px;">
-                                        <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">
-                                            Tocar para agregar / quitar tecnología:
-                                        </span>
-                                        <div id="tech-presets-container" style="display: flex; flex-wrap: wrap; gap: 6px;">
-                                            <!-- Renderizado dinámicamente desde admin-portfolio.js -->
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="proj-desc">Descripción *</label>
-                                    <textarea id="proj-desc" rows="3" required maxlength="600"
-                                              placeholder="Breve descripción del proyecto…"></textarea>
-                                </div>
-
-                                <!--
-                                  Acá había un cargador de «Foto de portada».
-                                  Ya no hace falta: la tarjeta muestra el sitio
-                                  de verdad adentro del marco, así que la
-                                  portada sale sola del link del demo.
-
-                                  No es solo que sobre. Las fotos se guardaban
-                                  dentro de la base, en texto, y entre las 19
-                                  sumaban 21,5 MB que se bajaban enteros cada
-                                  vez que alguien entraba a la página.
-                                -->
-                                <div class="form-group">
-                                    <p class="admin-hint" style="margin: 0;">
-                                        La portada ya no se sube: la tarjeta muestra el sitio en vivo
-                                        desde el <strong>link del demo</strong>. Si ese link no anda,
-                                        la tarjeta queda con el nombre del proyecto y nada más.
-                                    </p>
-                                </div>
-
-                                <div class="form-group checkbox-group" style="margin-top: 14px; margin-bottom: 20px;">
-                                    <label for="proj-featured" style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">
-                                        <input type="checkbox" id="proj-featured" style="width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer;">
-                                        <svg class="pico" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>
-                                        <span>Mostrar en la portada (computadora y celular)</span>
-                                    </label>
-                                </div>
-
-                                <div class="admin-form-acciones">
-                                    <button type="submit" class="btn btn-primary" id="proj-submit">Agregar proyecto</button>
-                                    <button type="button" class="btn btn-outline hidden" id="proj-cancelar">Cancelar edición</button>
-                                </div>
-                            </form>
+                    <div class="admin-seccion-head">
+                        <div class="admin-herramientas">
+                        <label class="admin-buscar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                            <input type="search" id="buscar-proyectos" placeholder="Buscar proyecto" aria-label="Buscar proyecto" autocomplete="off">
+                        </label>
+                        <span class="admin-hint" id="proyectos-cuenta"></span>
                         </div>
+                        <button class="btn btn-primary btn-sm" id="btn-nuevo-proyecto" type="button">+ Nuevo proyecto</button>
+                    </div>
+                    <p class="admin-hint admin-portada-ayuda">Este es el orden de tu web. Arrastrá un proyecto o usá las flechas para moverlo, y marcá «Portada» en los que quieras mostrar en el inicio.</p>
 
-                        <div class="admin-columna-lateral">
-                            <!-- Proyectos -->
-                            <div class="admin-card">
-                                <h2 class="admin-h2">Proyectos publicados</h2>
-                                <div id="lista-proyectos" aria-busy="true"><div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div>
+                    <div id="lista-proyectos" aria-busy="true"><div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div>
 <div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div>
 <div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div></div>
-                            </div>
 
-                            <!-- Categorías -->
-                            <div class="admin-card">
-                                <h2 class="admin-h2">Categorías</h2>
-                                <div class="admin-inline-form">
+                    <details class="admin-card admin-categorias">
+                        <summary class="admin-h2">Categorías</summary>
+                        <div class="admin-inline-form">
                                     <input type="text" id="nueva-categoria" placeholder="Ej: Blogs" maxlength="40"
                                            aria-label="Nombre de la nueva categoría">
                                     <button type="button" class="btn btn-primary btn-sm" id="btn-agregar-categoria">Agregar</button>
                                 </div>
                                 <div id="lista-categorias" aria-busy="true"><div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div>
 <div class="admin-fila-fantasma" data-esqueleto aria-hidden="true"><span class="hueso hueso-circulo"></span><span class="hueso hueso-linea"></span><span class="hueso hueso-pildora"></span></div></div>
-                            </div>
-                        </div>
-                    </div>
+                    </details>
                 </section>
 
                 <!-- ======================= RESEÑAS ======================= -->
@@ -450,6 +399,9 @@
               indicador de inicio y no se puede tocar.
             -->
             <nav class="admin-tabbar" aria-label="Secciones del panel">
+                <a href="/" class="admin-marca" title="Ir al sitio público">
+                    Ariel<span class="admin-marca-punto">.</span>Dev
+                </a>
                 <button class="admin-tab activo" data-vista="resumen" type="button" aria-current="page">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
                     <span class="admin-tab-texto">Resumen</span>
@@ -479,6 +431,74 @@
                     <span class="admin-tab-punto" id="badge-resenas" hidden></span>
                 </button>
             </nav>
+        </div>
+    </div>
+
+    <!-- Formulario de proyecto: cajón lateral -->
+    <div class="cajon hidden" id="cajon-proyecto" role="dialog" aria-modal="true" aria-labelledby="proj-form-titulo">
+        <div class="cajon-hoja">
+            <div class="cajon-cab">
+                <h2 class="admin-h2" id="proj-form-titulo">Cargar nuevo proyecto</h2>
+                <button type="button" class="admin-icono-btn" id="proj-cerrar" aria-label="Cerrar">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+            </div>
+            <form id="form-proyecto">
+                                <div class="form-group">
+                                    <label for="proj-title">Título *</label>
+                                    <input type="text" id="proj-title" required maxlength="120"
+                                           placeholder="Tienda de Calzados">
+                                </div>
+
+                                <div class="admin-form-grid">
+                                    <div class="form-group">
+                                        <label for="proj-category">Categoría</label>
+                                        <select id="proj-category" required></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="proj-demo">URL de la demo</label>
+                                        <input type="url" id="proj-demo" placeholder="https://ejemplo.com">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="proj-tags">Tecnologías y Librerías (separadas por coma o hacé clic abajo)</label>
+                                    <input type="text" id="proj-tags" placeholder="React, Node, CSS">
+                                    
+                                    <div style="margin-top: 10px;">
+                                        <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">
+                                            Tocar para agregar / quitar tecnología:
+                                        </span>
+                                        <div id="tech-presets-container" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                            <!-- Renderizado dinámicamente desde admin-portfolio.js -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="proj-desc">Descripción *</label>
+                                    <textarea id="proj-desc" rows="3" required maxlength="600"
+                                              placeholder="Breve descripción del proyecto…"></textarea>
+                                </div>
+
+                                <p class="admin-hint">
+                                    Las fotos de la tarjeta se sacan solas del <strong>link de la demo</strong>,
+                                    en versión computadora y celular. La primera vez puede tardar medio minuto.
+                                </p>
+
+                                <div class="form-group checkbox-group" style="margin-top: 14px; margin-bottom: 20px;">
+                                    <label for="proj-featured" style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">
+                                        <input type="checkbox" id="proj-featured" style="width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer;">
+                                        <svg class="pico" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>
+                                        <span>Mostrar en la portada (computadora y celular)</span>
+                                    </label>
+                                </div>
+
+                                <div class="admin-form-acciones">
+                                    <button type="submit" class="btn btn-primary" id="proj-submit">Agregar proyecto</button>
+                                    <button type="button" class="btn btn-outline" id="proj-cancelar">Cancelar</button>
+                                </div>
+                            </form>
         </div>
     </div>
 

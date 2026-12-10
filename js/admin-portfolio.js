@@ -17,8 +17,10 @@ import {
 } from "./projects.js";
 import { escapeHtml, safeUrl, sanitizeText, LIMITS } from "./security.js";
 import { confirmar, avisar } from "./ui-dialogs.js";
-import { anunciar } from "./a11y.js";
+import { anunciar, atraparFoco } from "./a11y.js";
 import { ico } from "./iconos.js";
+import { coincide } from "./buscar.js";
+import { inicialSiFalta } from "./v3/trabajos.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,6 +30,8 @@ const CATEGORIAS_BASE = ["landing", "ecommerce", "portfolio", "custom"];
 
 let editando = null;      // id del proyecto en edición, o null
 let categorias = [];
+let busca = "";
+let soltarFoco = null;    // cierra el foco del formulario lateral, si está abierto
 
 /* ==========================================================================
    Arranque (una sola vez)
@@ -56,7 +60,16 @@ export async function refrescarPortfolio({ forzar = true } = {}) {
    ========================================================================== */
 function conectarFormulario() {
   $("form-proyecto").addEventListener("submit", guardarProyecto);
-  $("proj-cancelar").addEventListener("click", salirDeEdicion);
+  $("btn-nuevo-proyecto").addEventListener("click", () => { salirDeEdicion(); abrirFormulario(); });
+  $("proj-cancelar").addEventListener("click", cerrarFormulario);
+  $("proj-cerrar").addEventListener("click", cerrarFormulario);
+  $("cajon-proyecto").addEventListener("click", (e) => { if (e.target === e.currentTarget) cerrarFormulario(); });
+  // El «atrás» del navegador cambia de sección: el cajón no puede quedar encima.
+  window.addEventListener("popstate", () => { if (soltarFoco) soltarCajon(); });
+  $("buscar-proyectos").addEventListener("input", (e) => {
+    busca = e.target.value;
+    pintarProyectos({ lista: listaActual });
+  });
 }
 
 async function guardarProyecto(e) {
@@ -107,7 +120,7 @@ async function guardarProyecto(e) {
     }
 
     const eraEdicion = Boolean(editando);
-    salirDeEdicion();
+    soltarCajon();
     await refrescarPortfolio();
 
     // El mensaje refleja lo que pasó de verdad: si Supabase rechazó la
@@ -123,7 +136,7 @@ async function guardarProyecto(e) {
     }
   } finally {
     boton.disabled = false;
-    boton.textContent = textoOriginal;
+    if (soltarFoco) boton.textContent = textoOriginal;
   }
 }
 
@@ -204,11 +217,40 @@ function entrarEnEdicion(proyecto) {
 
   $("proj-form-titulo").textContent = "Editar proyecto";
   $("proj-submit").textContent = "Guardar cambios";
-  $("proj-cancelar").classList.remove("hidden");
-
-  $("proj-title").focus();
-  $("proj-title").scrollIntoView({ behavior: "smooth", block: "center" });
+  abrirFormulario();
   anunciar(`Editando ${proyecto.title}`);
+}
+
+/* El formulario vive en un cajón lateral: la lista usa todo el ancho y no hay
+   que subir hasta arriba para editar el último proyecto. */
+let formularioInicial = "";
+const loEscrito = () => JSON.stringify(["title", "category", "demo", "tags", "desc"].map((k) => $(`proj-${k}`).value)
+  .concat($("proj-featured").checked));
+
+function abrirFormulario() {
+  $("cajon-proyecto").classList.remove("hidden");
+  $("cajon-proyecto").firstElementChild.scrollTop = 0;
+  formularioInicial = loEscrito();
+  soltarFoco?.();
+  soltarFoco = atraparFoco($("cajon-proyecto"), cerrarFormulario);
+  $("proj-title").focus();
+}
+
+function soltarCajon() {
+  $("cajon-proyecto").classList.add("hidden");
+  soltarFoco?.();
+  soltarFoco = null;
+  salirDeEdicion();
+}
+
+async function cerrarFormulario() {
+  if (loEscrito() !== formularioInicial && !(await confirmar({
+    titulo: "¿Cerrar sin guardar?",
+    texto: "Lo que escribiste en este proyecto se pierde.",
+    confirmar: "Cerrar sin guardar",
+    cancelar: "Seguir editando",
+  }))) return;
+  soltarCajon();
 }
 
 function salirDeEdicion() {
@@ -219,7 +261,6 @@ function salirDeEdicion() {
 
   $("proj-form-titulo").textContent = "Cargar nuevo proyecto";
   $("proj-submit").textContent = "Agregar proyecto";
-  $("proj-cancelar").classList.add("hidden");
 }
 
 /* ==========================================================================
@@ -234,16 +275,30 @@ async function pintarProyectos({ forzar = true, lista = null } = {}) {
   listaActual = proyectos;
 
   cont.innerHTML = "";
+  cont.setAttribute("aria-busy", "false");
+
+  const enPortada = proyectos.filter((p) => p.isFeatured).length;
+  $("proyectos-cuenta").textContent = `${proyectos.length} publicados · ${enPortada} en la portada`;
 
   if (proyectos.length === 0) {
     cont.innerHTML = `<p class="admin-hint">Todavía no hay proyectos publicados.</p>`;
     return;
   }
 
-  proyectos.forEach((p, idx) => {
+  // Los índices siguen siendo los de la lista completa: con una búsqueda
+  // puesta no se puede reordenar, porque «subir uno» no sería lo que se ve.
+  const visibles = proyectos.filter((p) => coincide(busca, p.title, etiquetaCategoria(p.category)));
+  const ordenable = visibles.length === proyectos.length;
+  if (visibles.length === 0) {
+    cont.innerHTML = `<p class="admin-hint">Ningún proyecto coincide con la búsqueda.</p>`;
+    return;
+  }
+
+  visibles.forEach((p) => {
+    const idx = proyectos.indexOf(p);
     const item = document.createElement("div");
     item.className = "admin-proyecto-item";
-    item.draggable = true;
+    item.draggable = ordenable;
 
     // Eventos Drag & Drop
     item.addEventListener("dragstart", (ev) => {
@@ -275,20 +330,33 @@ async function pintarProyectos({ forzar = true, lista = null } = {}) {
       }
     });
 
+    const id = encodeURIComponent(String(p.id));
+    const sitio = safeUrl(p.demoUrl, "");
+    const conLink = sitio && sitio !== "#";
+
+    const num = document.createElement("span");
+    num.className = "admin-proyecto-num";
+    num.textContent = String(idx + 1).padStart(2, "0");
+
+    const foto = document.createElement("div");
+    foto.className = "admin-proyecto-foto";
+    foto.innerHTML = `<img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false"
+      data-inicial="${escapeHtml((p.title || "?").trim().charAt(0).toUpperCase())}"
+      data-respaldo="${conLink ? `/api/captura?id=${id}&amp;t=pc` : ""}">`;
+
     const meta = document.createElement("div");
     meta.className = "admin-proyecto-meta";
     meta.innerHTML = `
-      <div class="admin-proyecto-nombre">
-        ${escapeHtml(p.title)}
-        ${p.isFeatured ? `<span class="admin-badge-destacado">${ico("estrella", "pico pico-sm", { relleno: true })} Portada</span>` : ""}
-      </div>
-      <div class="admin-proyecto-cat">${escapeHtml(etiquetaCategoria(p.category))}</div>`;
+      <div class="admin-proyecto-nombre">${escapeHtml(p.title)}</div>
+      <div class="admin-proyecto-cat">${escapeHtml(etiquetaCategoria(p.category))}${conLink
+        ? ` · <a href="${escapeHtml(sitio)}" target="_blank" rel="noopener noreferrer" draggable="false">Ver sitio</a>`
+        : " · sin link"}</div>`;
 
     const subir = document.createElement("button");
     subir.type = "button";
     subir.className = "admin-icon-btn mover";
-    subir.disabled = idx === 0;
-    subir.title = idx === 0 ? "Ya es el primero" : "Mover arriba";
+    subir.disabled = !ordenable || idx === 0;
+    subir.title = !ordenable ? "Borrá la búsqueda para reordenar" : idx === 0 ? "Ya es el primero" : "Mover arriba";
     subir.setAttribute("aria-label", `Mover ${p.title} arriba`);
     subir.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
     subir.addEventListener("click", () => moverOrden(proyectos, idx, idx - 1));
@@ -296,18 +364,19 @@ async function pintarProyectos({ forzar = true, lista = null } = {}) {
     const bajar = document.createElement("button");
     bajar.type = "button";
     bajar.className = "admin-icon-btn mover";
-    bajar.disabled = idx === proyectos.length - 1;
-    bajar.title = idx === proyectos.length - 1 ? "Ya es el último" : "Mover abajo";
+    bajar.disabled = !ordenable || idx === proyectos.length - 1;
+    bajar.title = !ordenable ? "Borrá la búsqueda para reordenar" : idx === proyectos.length - 1 ? "Ya es el último" : "Mover abajo";
     bajar.setAttribute("aria-label", `Mover ${p.title} abajo`);
     bajar.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
     bajar.addEventListener("click", () => moverOrden(proyectos, idx, idx + 1));
 
     const destacar = document.createElement("button");
     destacar.type = "button";
-    destacar.className = `admin-icon-btn destacar ${p.isFeatured ? "activo" : ""}`;
+    destacar.className = `admin-portada-btn ${p.isFeatured ? "activo" : ""}`;
     destacar.title = p.isFeatured ? "Sacar de la portada" : "Mostrar en la portada";
+    destacar.setAttribute("aria-pressed", String(Boolean(p.isFeatured)));
     destacar.setAttribute("aria-label", p.isFeatured ? `Sacar ${p.title} de la portada` : `Mostrar ${p.title} en la portada`);
-    destacar.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="${p.isFeatured ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+    destacar.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="${p.isFeatured ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>${p.isFeatured ? "En portada" : "Portada"}</span>`;
     destacar.addEventListener("click", () => toggleDestacado(p));
 
     const editar = document.createElement("button");
@@ -326,11 +395,12 @@ async function pintarProyectos({ forzar = true, lista = null } = {}) {
 
     const acciones = document.createElement("div");
     acciones.className = "admin-proyecto-acciones";
-    acciones.append(subir, bajar, destacar, editar, borrar);
+    acciones.append(destacar, subir, bajar, editar, borrar);
 
-    item.append(meta, acciones);
+    item.append(num, foto, meta, acciones);
     cont.appendChild(item);
   });
+  inicialSiFalta(cont);
 }
 
 /* ==========================================================================

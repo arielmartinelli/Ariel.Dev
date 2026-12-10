@@ -22,10 +22,11 @@
 import { supabase, isSupabaseConfigured } from "./supabase.js";
 import { adminTareasDeTodos, adminPagosDeTodos, adminListarClientes, adminMarcarTarea, adminMarcarPago, adminObtenerComprobante, ETIQUETA_PAGO } from "./clients.js";
 import { escapeHtml, safeImageSrc } from "./security.js";
-import { configurarDialogos, confirmar, avisar } from "./ui-dialogs.js";
+import { configurarDialogos, confirmar, avisar, avisoCorto, usarExitosCortos } from "./ui-dialogs.js";
 import { anunciar } from "./a11y.js";
 import { ico } from "./iconos.js";
-import { iniciarSeccionClientes, refrescarClientes } from "./admin-clients.js";
+import { coincide } from "./buscar.js";
+import { iniciarSeccionClientes, refrescarClientes, abrirFicha, situacion, hayCambiosSinGuardar } from "./admin-clients.js";
 import { iniciarSeccionPortfolio, refrescarPortfolio } from "./admin-portfolio.js";
 import { iniciarSeccionResenas, refrescarResenas } from "./admin-reviews.js";
 
@@ -49,12 +50,19 @@ let cacheClientes = [];
 
 let filtroTareas = "pendientes";
 let filtroCobros = "todos";
+let buscaCobros = "";
 let faltanTablas = false;
 
 /* Proyectos con las tareas desplegadas en el Resumen. Arrancan TODOS
    plegados: con 5 clientes activos, la lista abierta era una pared de texto
    donde no se distinguia un proyecto de otro. */
 const desplegados = new Set();
+
+/* Sube con cada cosa que se guarda. Una lectura que empezó antes de un cambio
+   trae datos viejos: si el número no coincide al volver, se descarta. */
+let version = 0;
+let guardando = 0;
+let colaTareas = Promise.resolve();
 
 const usd = (n) =>
   `USD ${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
@@ -158,6 +166,7 @@ async function entrarAlPanel() {
     iniciarRefrescoPanel();
     seccionesIniciadas = true;
   }
+  cambiarVista(vistaDeLaUrl(), { historial: false });
 
   await refrescarTodo();
 }
@@ -167,7 +176,18 @@ async function entrarAlPanel() {
    ========================================================================== */
 const PESTANAS = () => Array.from(document.querySelectorAll(".admin-tab[data-vista]"));
 
-function cambiarVista(vista) {
+/* La sección va en la dirección (/admin#cobros): al recargar seguís donde
+   estabas, y el «atrás» del teléfono vuelve a la sección anterior. */
+const vistaDeLaUrl = () => {
+  const v = location.hash.slice(1);
+  return Object.hasOwn(TITULOS, v) ? v : "resumen";
+};
+window.addEventListener("popstate", () => {
+  if (vistaDeLaUrl() !== vistaActual) cambiarVista(vistaDeLaUrl(), { historial: false });
+});
+
+function cambiarVista(vista, { historial = true } = {}) {
+  if (historial && vista !== vistaActual) history.pushState(null, "", `#${vista}`);
   vistaActual = vista;
 
   PESTANAS().forEach((btn) => {
@@ -214,13 +234,53 @@ PESTANAS().forEach((btn, i, todas) => {
 $("btn-refrescar").addEventListener("click", () => refrescarTodo());
 
 // El aviso de comprobantes no solo informa: lleva directo a donde se resuelve.
-$("aviso-revisar")?.addEventListener("click", () => {
-  filtroCobros = "pendiente";
-  document.querySelectorAll("[data-filtro-cobros]").forEach((b) =>
-    b.classList.toggle("activo", b.dataset.filtroCobros === "pendiente"));
-  pintarCobros();
+$("aviso-revisar")?.addEventListener("click", () => irACobros("revisar"));
+
+function irACobros(filtro) {
+  elegirFiltroCobros(filtro);
   cambiarVista("cobros");
-});
+}
+
+function irACliente(id, pestana) {
+  cambiarVista("clientes");
+  abrirFicha(id, pestana);
+}
+
+// Los números del Resumen son atajos a la lista de la que salen.
+document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => {
+  const [vista, filtro] = b.dataset.ir.split(":");
+  if (vista === "cobros") irACobros(filtro);
+  else if (vista === "tareas") $("titulo-tareas").scrollIntoView({ behavior: "smooth", block: "start" });
+  else cambiarVista(vista);
+}));
+
+/**
+ * Vuelve a pedir clientes, tareas y cobros después de guardar algo.
+ * No toca portfolio ni reseñas: ahí no cambió nada, y pedirlos también era
+ * buena parte de la demora de cada acción.
+ */
+export async function refrescarDatos() {
+  const v = ++version;
+  let datos;
+  try {
+    datos = await Promise.all([adminListarClientes(), adminTareasDeTodos(), adminPagosDeTodos()]);
+  } catch (e) {
+    console.error("refrescarDatos:", e);
+    avisoCorto("No pude actualizar la pantalla", "Tocá el botón de actualizar, arriba a la derecha.");
+    return;
+  }
+  if (v !== version || guardando) return;
+  [cacheClientes, cacheTareas, cachePagos] = datos;
+  pintarDatos();
+}
+
+function pintarDatos() {
+  pintarResumen();
+  pintarBadges();
+  pintarCobros();
+  refrescarClientes(cacheClientes);
+  firmaPanel = firmaDelPanel();
+}
 
 export async function refrescarTodo() {
   const boton = $("btn-refrescar");
@@ -309,6 +369,7 @@ function firmaDelPanel() {
 
 /** ¿Hay algo abierto que no se puede interrumpir? */
 function panelOcupado() {
+  if (guardando || hayCambiosSinGuardar()) return true;
   if (document.querySelector(".swal2-container")) return true;
 
   const f = document.activeElement;
@@ -322,6 +383,7 @@ async function revisarNovedadesPanel() {
   if (document.hidden || faltanTablas) return;
   if (panelOcupado()) return;
 
+  const v = version;
   let clientes, tareas, pagos;
   try {
     [clientes, tareas, pagos] = await Promise.all([
@@ -330,6 +392,9 @@ async function revisarNovedadesPanel() {
   } catch {
     return;   // Un corte de red no debe vaciar el panel ni tirar un cartel.
   }
+
+  // Mientras se esperaba la respuesta se guardó algo o se empezó a escribir.
+  if (v !== version || panelOcupado()) return;
 
   const antes = firmaPanel;
   const revisarAntes = cachePagos.filter((p) => p.status === "en_revision").length;
@@ -340,11 +405,7 @@ async function revisarNovedadesPanel() {
 
   if (firmaDelPanel() === antes) return;
 
-  pintarResumen();
-  pintarCobros();
-  pintarBadges();
-  refrescarClientes(clientes);
-  firmaPanel = firmaDelPanel();
+  pintarDatos();
 
   // Un comprobante nuevo es plata esperando tu OK: eso sí merece un aviso.
   const revisarAhora = cachePagos.filter((p) => p.status === "en_revision").length;
@@ -426,23 +487,28 @@ function pintarAvisoEsquema() {
  */
 const estaActivo = (c) => !["finalizado", "rechazado"].includes(c.status);
 
-function pintarBadges() {
-  const pendientes = cacheTareas.filter((t) => !t.done).length;
-  const activos = cacheClientes.filter(estaActivo).length;
-  const cobrosPendientes = cachePagos.filter((p) => p.status !== "pagado").length;
+/* Un cobro cuenta como «por cobrar» si no entró y el proyecto sigue vivo:
+   sumar lo de uno rechazado infla el número con plata que no va a entrar.
+   Resumen y Cobros usan esta misma regla, así los dos dicen lo mismo. */
+const porCobrar = (p) => p.status !== "pagado" &&
+  cacheClientes.find((c) => c.id === p.clientId)?.status !== "rechazado";
+const aRevisar = (p) => p.status === "en_revision";
+const sumar = (lista) => lista.reduce((t, p) => t + p.amountUsd, 0);
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-  // Son puntos, no números: en una barra de 4 pestañas un número compite con
-  // la etiqueta y no entra. El dato exacto está en los KPIs de cada sección.
+/* Los números de la barra son SOLO lo que espera algo tuyo. */
+function pintarBadges() {
   const poner = (id, valor, etiqueta) => {
     const el = $(id);
     if (!el) return;
     el.hidden = valor === 0;
+    el.textContent = valor > 99 ? "99+" : String(valor);
     el.setAttribute("aria-label", valor === 0 ? "" : `${valor} ${etiqueta}`);
   };
 
-  poner("badge-pendientes", pendientes, "tareas pendientes");
-  poner("badge-clientes", activos, "clientes activos");
-  poner("badge-cobros", cobrosPendientes, "cobros sin acreditar");
+  poner("badge-pendientes", cacheTareas.filter((t) => !t.done).length, "tareas pendientes");
+  poner("badge-clientes", cacheClientes.filter((c) => situacion(c).turno === "ariel").length, "proyectos esperando algo tuyo");
+  poner("badge-cobros", cachePagos.filter(aRevisar).length, "comprobantes a revisar");
 }
 
 /* ==========================================================================
@@ -450,15 +516,8 @@ function pintarBadges() {
    ========================================================================== */
 function pintarResumen() {
   // --- KPIs ---
-  const cobrado = cachePagos.filter((p) => p.status === "pagado")
-    .reduce((a, p) => a + p.amountUsd, 0);
-
-  // Solo lo pendiente de proyectos vivos: sumar lo de un proyecto rechazado
-  // infla el número con plata que nunca va a entrar.
-  const idsVivos = new Set(cacheClientes.filter((c) => c.status !== "rechazado").map((c) => c.id));
-  const pendiente = cachePagos
-    .filter((p) => p.status !== "pagado" && idsVivos.has(p.clientId))
-    .reduce((a, p) => a + p.amountUsd, 0);
+  const pagados = cachePagos.filter((p) => p.status === "pagado");
+  const pendientes = cachePagos.filter(porCobrar);
 
   const activos = cacheClientes.filter(estaActivo);
   const finalizados = cacheClientes.filter((c) => c.status === "finalizado").length;
@@ -472,33 +531,72 @@ function pintarResumen() {
   document.querySelectorAll('.admin-kpi-valor[data-esqueleto], .admin-kpi-nota[data-esqueleto]')
     .forEach((e) => e.removeAttribute("data-esqueleto"));
 
-  $("kpi-cobrado").textContent = usd(cobrado);
-  $("kpi-cobrado-nota").textContent =
-    `${cachePagos.filter((p) => p.status === "pagado").length} cobros acreditados`;
+  $("kpi-cobrado").textContent = usd(sumar(pagados));
+  $("kpi-cobrado-nota").textContent = plural(pagados.length, "cobro acreditado", "cobros acreditados");
 
-  $("kpi-pendiente").textContent = usd(pendiente);
-  $("kpi-pendiente-nota").textContent =
-    `${cachePagos.filter((p) => p.status !== "pagado" && idsVivos.has(p.clientId)).length} sin cobrar`;
+  $("kpi-pendiente").textContent = usd(sumar(pendientes));
+  $("kpi-pendiente-nota").textContent = plural(pendientes.length, "cobro sin acreditar", "cobros sin acreditar");
 
   $("kpi-activos").textContent = String(activos.length);
-  $("kpi-activos-nota").textContent = `${finalizados} finalizados`;
+  $("kpi-activos-nota").textContent = plural(finalizados, "finalizado", "finalizados");
 
   $("kpi-tareas").textContent = String(tareasPendientes.length);
-  $("kpi-tareas-nota").textContent = pedidasPorCliente
-    ? `${pedidasPorCliente} pedidas por clientes`
-    : "nada pendiente";
+  $("kpi-tareas-nota").textContent = tareasPendientes.length === 0
+    ? "nada pendiente"
+    : pedidasPorCliente
+      ? plural(pedidasPorCliente, "pedida por clientes", "pedidas por clientes")
+      : "cargadas por vos";
 
   // Aviso de comprobantes esperando tu revisión. Va arriba de todo porque es
   // plata que ya entró y todavía no está registrada.
-  const aRevisar = cachePagos.filter((p) => p.status === "en_revision");
+  const revisar = cachePagos.filter(aRevisar).length;
   const avisoRev = $("aviso-revisar");
   if (avisoRev) {
-    avisoRev.hidden = aRevisar.length === 0;
+    avisoRev.hidden = revisar === 0;
     $("aviso-revisar-texto").textContent =
-      `${aRevisar.length} comprobante${aRevisar.length === 1 ? "" : "s"} de transferencia esperando que lo revises.`;
+      `${plural(revisar, "comprobante", "comprobantes")} de transferencia esperando que lo revises.`;
   }
 
+  pintarTurnos();
   pintarColaDeTrabajo();
+}
+
+const FLECHA = `<svg class="turno-flecha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+
+/**
+ * Los proyectos activos separados por quién tiene que mover: vos o el cliente.
+ * Cada renglón dice qué falta y abre la ficha donde se resuelve.
+ */
+function pintarTurnos() {
+  const grupos = { ariel: [], cliente: [] };
+  cacheClientes.forEach((c) => {
+    const s = situacion(c);
+    if (estaActivo(c) || s.turno === "ariel") (grupos[s.turno] || grupos.cliente).push({ c, s });
+  });
+
+  const pintar = (id, lista, vacio) => {
+    $(`${id}-cuenta`).textContent = String(lista.length);
+    const cont = $(id);
+    cont.innerHTML = lista.length ? "" : `<p class="turno-vacio">${vacio}</p>`;
+    lista.forEach(({ c, s }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "turno-fila";
+      b.innerHTML = `
+        <span class="turno-txt"><b>${escapeHtml(c.project_name)}</b><span>${escapeHtml(s.texto)}</span></span>
+        <span class="turno-etapa">${escapeHtml(s.etapa)}</span>
+        ${FLECHA}`;
+      b.addEventListener("click", () => {
+        // Un comprobante se resuelve acá mismo, sin pasar por la ficha.
+        const pago = s.comprobante && cachePagos.find((p) => p.clientId === c.id && aRevisar(p));
+        if (pago) revisarComprobante(pago);
+        else irACliente(c.id, s.pestana);
+      });
+      cont.appendChild(b);
+    });
+  };
+  pintar("turno-ariel", grupos.ariel, "Nada por ahora: ningún proyecto te está esperando.");
+  pintar("turno-cliente", grupos.cliente, "No hay proyectos esperando una respuesta.");
 }
 
 function pintarColaDeTrabajo() {
@@ -633,8 +731,57 @@ function tarjetaProyecto(g) {
   }
 
   mostrar.forEach((t) => lista.appendChild(filaTarea(t)));
+
+  const ver = document.createElement("button");
+  ver.type = "button";
+  ver.className = "res-ver-ficha";
+  ver.textContent = "Abrir la ficha del cliente";
+  ver.addEventListener("click", () => irACliente(g.clientId, "avance"));
+  lista.appendChild(ver);
   card.appendChild(lista);
   return card;
+}
+
+/**
+ * Marca una tarea: se ve en el momento y se guarda por detrás. Si el servidor
+ * la rechaza, vuelve atrás y se avisa.
+ */
+async function marcarTarea(id, hecha, { deshacer = true } = {}) {
+  const aplicar = (valor) => {
+    const t = cacheTareas.find((x) => x.id === id);
+    if (!t || t.done === valor) return;
+    t.done = valor;
+    const c = cacheClientes.find((x) => x.id === t.clientId);
+    if (c) c.tareas_hechas = Number(c.tareas_hechas) + (valor ? 1 : -1);
+    pintarResumen();
+    pintarBadges();
+  };
+
+  version++;
+  guardando++;
+  aplicar(hecha);
+  if (deshacer) {
+    avisoCorto(hecha ? "Tarea completada" : "Tarea reabierta", "", {
+      accion: "Deshacer", alTocar: () => marcarTarea(id, !hecha, { deshacer: false }),
+    });
+  }
+
+  // En fila: si se toca «Deshacer» enseguida, el segundo cambio tiene que
+  // llegar después del primero, no correr una carrera con él.
+  const turno = colaTareas
+    .then(() => adminMarcarTarea(id, hecha))
+    .catch((e) => ({ ok: false, error: e?.message || "Sin conexión." }));
+  colaTareas = turno;
+  const res = await turno;
+  guardando--;
+
+  if (!res.ok) {
+    aplicar(!hecha);
+    avisar("No se pudo actualizar", res.error, "error");
+  }
+  // El progreso del proyecto lo calcula la base: se vuelve a pedir una sola
+  // vez, cuando terminó de guardarse la última.
+  if (!guardando) await refrescarDatos();
 }
 
 function filaTarea(t) {
@@ -646,27 +793,7 @@ function filaTarea(t) {
   check.checked = t.done;
   check.id = `rt-${t.id}`;
 
-  check.addEventListener("change", async () => {
-    check.disabled = true;
-    const res = await adminMarcarTarea(t.id, check.checked);
-
-    if (!res.ok) {
-      // Revertir: si el servidor rechazó el cambio, dejar el tilde puesto
-      // sería mentirle al usuario sobre el estado real.
-      check.checked = !check.checked;
-      avisar("No se pudo actualizar", res.error, "error");
-      check.disabled = false;
-      return;
-    }
-
-    t.done = check.checked;
-    t.doneAt = check.checked ? new Date().toISOString() : null;
-    anunciar(check.checked ? "Tarea completada" : "Tarea reabierta");
-
-    // Se recarga todo porque marcar una tarea cambia el progreso del proyecto
-    // (y puede cambiar el 99% → 100%, que el cliente ve al instante).
-    await refrescarTodo();
-  });
+  check.addEventListener("change", () => marcarTarea(t.id, check.checked));
 
   const etiqueta = document.createElement("label");
   etiqueta.htmlFor = check.id;
@@ -698,28 +825,35 @@ document.querySelectorAll("[data-filtro-tareas]").forEach((btn) => {
    SECCIÓN COBROS
    ========================================================================== */
 function pintarCobros() {
-  const cobrado = cachePagos.filter((p) => p.status === "pagado").reduce((a, p) => a + p.amountUsd, 0);
-  const pendiente = cachePagos.filter((p) => p.status === "pendiente").reduce((a, p) => a + p.amountUsd, 0);
-  const proceso = cachePagos.filter((p) => p.status === "en_proceso").reduce((a, p) => a + p.amountUsd, 0);
+  const FILTROS = {
+    todos: () => true,
+    revisar: aRevisar,
+    pendiente: porCobrar,
+    pagado: (p) => p.status === "pagado",
+  };
 
-  $("cob-cobrado").textContent = usd(cobrado);
-  $("cob-pendiente").textContent = usd(pendiente);
-  $("cob-proceso").textContent = usd(proceso);
+  $("cob-cobrado").textContent = usd(sumar(cachePagos.filter(FILTROS.pagado)));
+  $("cob-pendiente").textContent = usd(sumar(cachePagos.filter(porCobrar)));
+  $("cob-revisar").textContent = usd(sumar(cachePagos.filter(aRevisar)));
+
+  document.querySelectorAll("[data-filtro-cobros]").forEach((b) => {
+    b.querySelector("span").textContent = String(cachePagos.filter(FILTROS[b.dataset.filtroCobros]).length);
+  });
 
   const cont = $("tabla-cobros");
   cont.innerHTML = "";
 
-  const filas = cachePagos.filter((p) => {
-    if (filtroCobros === "todos") return true;
-    if (filtroCobros === "pagado") return p.status === "pagado";
-    return p.status === "pendiente" || p.status === "en_proceso";
-  });
+  // Lo que espera tu OK va primero.
+  const filas = cachePagos
+    .filter(FILTROS[filtroCobros])
+    .filter((p) => coincide(buscaCobros, p.projectName, p.clientName, p.concepto))
+    .sort((x, y) => Number(aRevisar(y)) - Number(aRevisar(x)));
 
   if (filas.length === 0) {
     cont.innerHTML = `
       <div class="admin-vacio">
         <div class="admin-vacio-icono">${ico("billete", "pico pico-lg")}</div>
-        <p class="admin-vacio-titulo">No hay cobros con este filtro</p>
+        <p class="admin-vacio-titulo">${buscaCobros ? "Ningún cobro coincide con la búsqueda" : "No hay cobros con este filtro"}</p>
         <p class="admin-hint">Los cobros se generan solos cuando un cliente acepta pasar a producción.</p>
       </div>`;
     return;
@@ -756,12 +890,12 @@ function pintarCobros() {
           <span>${escapeHtml(p.clientName)}</span>
         </span>
       </td>
-      <td>${escapeHtml(ETIQUETA_PAGO[p.kind] || p.kind)}${p.concepto
+      <td data-col="Concepto">${escapeHtml(ETIQUETA_PAGO[p.kind] || p.kind)}${p.concepto
         ? `<span class="admin-td-concepto">${escapeHtml(p.concepto)}</span>` : ""}</td>
-      <td class="num">${escapeHtml(usd(p.amountUsd))}</td>
-      <td><span class="admin-badge ${escapeHtml(p.status)}">${escapeHtml(etiquetaEstado(p.status))}</span></td>
-      <td>${escapeHtml(etiquetaMedio(p.method))}</td>
-      <td>${fecha ? escapeHtml(formatearFecha(fecha)) : "—"}</td>
+      <td class="num" data-col="Monto">${escapeHtml(usd(p.amountUsd))}</td>
+      <td data-col="Estado"><span class="admin-badge ${escapeHtml(p.status)}">${escapeHtml(etiquetaEstado(p.status))}</span></td>
+      <td data-col="Medio">${escapeHtml(etiquetaMedio(p.method))}</td>
+      <td data-col="Fecha">${fecha ? escapeHtml(formatearFecha(fecha)) : "—"}</td>
       <td class="admin-td-acciones"></td>`;
 
     const celda = tr.querySelector(".admin-td-acciones");
@@ -773,9 +907,14 @@ function pintarCobros() {
       btn.textContent = "Revisar";
       btn.addEventListener("click", () => revisarComprobante(p));
       celda.appendChild(btn);
-    } else {
-      celda.textContent = "—";
     }
+    const ver = document.createElement("button");
+    ver.type = "button";
+    ver.className = "btn btn-outline btn-sm";
+    ver.textContent = "Ver ficha";
+    ver.setAttribute("aria-label", `Ver los cobros de ${p.projectName}`);
+    ver.addEventListener("click", () => irACliente(p.clientId, "cobros"));
+    celda.appendChild(ver);
 
     tbody.appendChild(tr);
   });
@@ -790,7 +929,7 @@ function pintarCobros() {
  * fila y traerlas todas para mostrar una sola es un desperdicio. Se pide
  * recién al abrir.
  */
-async function revisarComprobante(pago) {
+export async function revisarComprobante(pago) {
   const Swal = window.Swal;
   if (!Swal) return;
 
@@ -845,7 +984,7 @@ async function revisarComprobante(pago) {
       avisar("No se pudo aprobar", res.error, "error");
       return;
     }
-    await refrescarTodo();
+    await refrescarDatos();
 
     // Aprobar un comprobante no solo suma plata: el trigger de la base mueve
     // el proyecto a la etapa siguiente (anticipo → cambios, saldo → en línea).
@@ -866,7 +1005,7 @@ async function revisarComprobante(pago) {
       avisar("No se pudo rechazar", res.error, "error");
       return;
     }
-    await refrescarTodo();
+    await refrescarDatos();
     avisar("Comprobante rechazado", "El pago volvió a quedar pendiente. Avisale al cliente por WhatsApp.", "info");
   }
 }
@@ -893,13 +1032,18 @@ function formatearFecha(iso) {
   }
 }
 
-document.querySelectorAll("[data-filtro-cobros]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filtroCobros = btn.dataset.filtroCobros;
-    document.querySelectorAll("[data-filtro-cobros]").forEach((b) =>
-      b.classList.toggle("activo", b === btn));
-    pintarCobros();
-  });
+function elegirFiltroCobros(filtro) {
+  filtroCobros = filtro;
+  buscaCobros = $("buscar-cobros").value = "";
+  document.querySelectorAll("[data-filtro-cobros]").forEach((b) =>
+    b.classList.toggle("activo", b.dataset.filtroCobros === filtro));
+  pintarCobros();
+}
+document.querySelectorAll("[data-filtro-cobros]").forEach((btn) =>
+  btn.addEventListener("click", () => elegirFiltroCobros(btn.dataset.filtroCobros)));
+$("buscar-cobros").addEventListener("input", (e) => {
+  buscaCobros = e.target.value;
+  pintarCobros();
 });
 
 /* ==========================================================================
@@ -907,6 +1051,7 @@ document.querySelectorAll("[data-filtro-cobros]").forEach((btn) => {
    ========================================================================== */
 (async function iniciar() {
   configurarDialogos();
+  usarExitosCortos();
 
   if (!isSupabaseConfigured) {
     $("login-error").textContent =

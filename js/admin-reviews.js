@@ -113,6 +113,7 @@ function pintarBadge() {
   if (!badge) return;
   const ocultas = resenas.filter((r) => !r.is_published).length;
   badge.hidden = ocultas === 0;
+  badge.textContent = String(ocultas);
   badge.setAttribute("aria-label", ocultas ? `${ocultas} reseñas sin publicar` : "");
 }
 
@@ -147,7 +148,7 @@ function tarjeta(r) {
         <div class="resena-admin-acciones">
           <button type="button" class="btn btn-sm btn-outline"
                   data-accion="publicar" data-id="${escapeHtml(r.id)}">
-            ${r.is_published ? "Ocultar de la web" : "Publicar"}
+            ${r.is_published ? "Ocultar" : "Publicar"}
           </button>
           <button type="button" class="btn btn-sm btn-outline"
                   data-accion="url" data-id="${escapeHtml(r.id)}">

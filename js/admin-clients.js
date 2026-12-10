@@ -27,12 +27,20 @@ import { confirmar, avisar } from "./ui-dialogs.js";
 import { anunciar } from "./a11y.js";
 import { abrirDocumentoPdf } from "./pdf-helper.js";
 import { ico } from "./iconos.js";
+import { coincide } from "./buscar.js";
 
 const $ = (id) => document.getElementById(id);
 
 let clientes = [];
 let expandido = null;    // id del cliente con la ficha abierta
 let filtro = "activos";
+let busca = "";
+let pestanaFicha = "avance";   // pestaña abierta en la ficha
+let fichaDibujada = null;      // id del cliente cuya ficha está en pantalla
+
+/* Tareas y cobros ya leídos de cada cliente: al redibujar la ficha se muestran
+   en el acto y se actualizan por detrás, sin pasar por «Cargando…». */
+const leidas = { tareas: new Map(), pagos: new Map() };
 
 const usd = (n) => `USD ${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
 
@@ -69,17 +77,79 @@ export function refrescarClientes(lista) {
    Filtros
    ========================================================================== */
 function conectarFiltros() {
-  document.querySelectorAll("[data-filtro-clientes]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      filtro = btn.dataset.filtroClientes;
-      document.querySelectorAll("[data-filtro-clientes]").forEach((b) =>
-        b.classList.toggle("activo", b === btn));
-      pintarLista();
-    });
+  document.querySelectorAll("[data-filtro-clientes]").forEach((btn) =>
+    btn.addEventListener("click", () => elegirFiltro(btn.dataset.filtroClientes)));
+  $("buscar-clientes").addEventListener("input", (e) => {
+    busca = e.target.value;
+    pintarLista();
   });
 }
 
+function elegirFiltro(nuevo) {
+  filtro = nuevo;
+  document.querySelectorAll("[data-filtro-clientes]").forEach((b) =>
+    b.classList.toggle("activo", b.dataset.filtroClientes === nuevo));
+  pintarLista();
+}
+
+/** Abre la ficha de un cliente desde otra sección, en la pestaña pedida. */
+export function abrirFicha(id, pestana = "avance") {
+  expandido = id;
+  pestanaFicha = pestana;
+  busca = $("buscar-clientes").value = "";
+  elegirFiltro(visibles().some((c) => c.id === id) ? filtro : "todos");
+  document.querySelector(".admin-cliente.abierto")?.scrollIntoView({ block: "start" });
+}
+
+/** Qué pasa con un proyecto y dónde se resuelve. Lo usa también el Resumen. */
+export function situacion(c) {
+  const comprobante = hayComprobante(c);
+  const traba = queTraba(c);
+  return {
+    turno: comprobante ? "ariel" : deQuienEsElTurno(c),
+    texto: comprobante ? "Subió un comprobante: revisalo y aprobalo." : traba.texto,
+    etapa: ESTADOS[c.status]?.label || c.status,
+    comprobante,
+    pestana: traba.pestanaCerrada ? "link" : accionPrincipal(c)?.bloqueado ? "datos" : "avance",
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Lo escrito y sin guardar
+   Marcar una tarea o agregar un cobro redibuja la ficha. Los campos tocados
+   llevan data-sucio y su valor se repone después de redibujar.
+   -------------------------------------------------------------------------- */
+const sucios = () => [...document.querySelectorAll(".admin-cliente-ficha [data-sucio]")];
+export const hayCambiosSinGuardar = () => sucios().length > 0;
+
+function limpiarSucios(ficha, cuales = () => true) {
+  ficha.querySelectorAll("[data-sucio]").forEach((el) => {
+    if (cuales(el.dataset.campo)) delete el.dataset.sucio;
+  });
+}
+
+function cambio(el) {
+  if (el.type === "checkbox") return el.checked !== el.defaultChecked;
+  if (el.type === "file") return el.files.length > 0;
+  if (el.tagName === "SELECT") return !el.selectedOptions[0]?.defaultSelected;
+  return el.value !== el.defaultValue;
+}
+
+function reponer(cont, el) {
+  const nuevo = [...cont.querySelectorAll(`[data-campo="${el.dataset.campo}"]`)]
+    .find((n) => el.type !== "checkbox" || n.value === el.value);
+  if (!nuevo) return;
+  if (el.type === "checkbox") nuevo.checked = el.checked;
+  else if (el.type === "file") nuevo.files = el.files;
+  else nuevo.value = el.value;
+  nuevo.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 function visibles() {
+  return porFiltro().filter((c) => coincide(busca, c.project_name, c.client_name));
+}
+
+function porFiltro() {
   // "Activos" = todo lo que está en curso. Se define por descarte (lo que no
   // terminó ni se rechazó) para que agregar una etapa nueva no obligue a
   // acordarse de sumarla también acá.
@@ -97,6 +167,8 @@ function visibles() {
    ========================================================================== */
 function pintarLista() {
   const cont = $("lista-clientes");
+  const escrito = fichaDibujada === expandido ? sucios() : [];
+  fichaDibujada = expandido;
   cont.innerHTML = "";
 
   const lista = visibles();
@@ -108,16 +180,18 @@ function pintarLista() {
            <p class="admin-vacio-titulo">Todavía no tenés clientes</p>
            <p class="admin-hint">Creá el primero con «Nuevo cliente». Te va a generar un link privado para pasarle por WhatsApp.</p>
          </div>`
-      : `<p class="admin-hint">Ningún cliente con este filtro.</p>`;
+      : `<p class="admin-hint">${busca ? "Ningún cliente coincide con la búsqueda." : "Ningún cliente con este filtro."}</p>`;
     return;
   }
 
   lista.forEach((c) => cont.appendChild(tarjetaCliente(c)));
+  escrito.forEach((el) => reponer(cont, el));
 }
 
 function tarjetaCliente(c) {
   const meta = ESTADOS[c.status] || { label: c.status, color: "#64748b" };
   const abierto = expandido === c.id;
+  const { turno, texto } = situacion(c);
 
   const card = document.createElement("article");
   card.className = `admin-cliente ${abierto ? "abierto" : ""} ${c.is_active ? "" : "revocado"}`;
@@ -131,13 +205,21 @@ function tarjetaCliente(c) {
       <strong>${escapeHtml(c.project_name)}</strong>
       <span class="admin-cliente-sub">${escapeHtml(c.client_name)}${c.is_active ? "" : " · link revocado"}</span>
     </div>
+    <span class="admin-cliente-paso">${turno === "ariel" ? "<b>Te toca</b>" : ""}<span>${escapeHtml(texto)}</span></span>
     <div class="admin-cliente-meta">
       <span class="admin-estado" style="--chip-color:${meta.color}">${escapeHtml(meta.label)}</span>
       <span class="admin-cliente-prog">${c.progreso}%</span>
     </div>`;
 
-  cabecera.addEventListener("click", () => {
+  cabecera.addEventListener("click", async () => {
+    if (hayCambiosSinGuardar() && !(await confirmar({
+      titulo: "Tenés cambios sin guardar",
+      texto: "Si cerrás esta ficha, lo que escribiste se pierde.",
+      confirmar: "Cerrar sin guardar",
+      cancelar: "Seguir editando",
+    }))) return;
     expandido = abierto ? null : c.id;
+    pestanaFicha = "avance";
     pintarLista();
   });
 
@@ -313,20 +395,20 @@ function queTraba(c) {
       saldo_pendiente: !abierta("pagos") && "La pestaña Pagos está cerrada: abrísela para que el cliente pague el saldo.",
       finalizado: !abierta("produccion") && "Proyecto cerrado, pero la pestaña Producción está cerrada: abrísela para que vea su página.",
     }[c.status];
-    if (falta) return { tono: "falta", texto: falta };
+    if (falta) return { tono: "falta", texto: falta, pestanaCerrada: true };
   }
 
   const T = {
-    rechazado: ["espera", "El cliente dijo que no continúa. Si se arrepintió, reabrí la decisión acá abajo y volvé a enviarle la demo."],
+    rechazado: ["espera", "El cliente dijo que no continúa. Si se arrepintió, reabrí la decisión y volvé a enviarle la demo."],
     demo_pendiente: ["falta", c.demo_url
-      ? "El link ya está cargado: mandale la demo con el botón de arriba."
-      : "Cargá el link de la demo más abajo y después mandásela."],
+      ? "El link ya está cargado: mandale la demo."
+      : "Cargá el link de la demo y después mandásela."],
     demo_lista: ["espera", "Esperando que mire la demo y decida. Si ya te confirmó por WhatsApp, movelo a «Esperando el anticipo» con el selector."],
     anticipo_pendiente: hayComprobante(c)
       ? ["falta", "Subió el comprobante del anticipo. Aprobalo en el bloque de Cobros y el proyecto avanza solo."]
       : ["espera", "Esperando que pague el anticipo. Cuando se acredite pasa solo a «Aplicando los cambios»."],
     dominio: ["espera", "Esperando que elija la dirección de su página."],
-    publicando: ["falta", "Te toca a vos: subí la página, conectá el dominio y después pedile el saldo con el botón de arriba."],
+    publicando: ["falta", "Subí la página, conectá el dominio y después pedile el saldo."],
     saldo_pendiente: hayComprobante(c)
       ? ["falta", "Subió el comprobante del saldo. Aprobalo en Cobros y el proyecto se cierra solo."]
       : ["espera", "Esperando el pago del saldo. Cuando se acredite queda finalizado y se le muestra el link."],
@@ -336,12 +418,12 @@ function queTraba(c) {
   if (c.status === "en_produccion") {
     const faltan = Number(c.tareas_total) - Number(c.tareas_hechas);
     if (c.tareas_total === 0) {
-      return { tono: "espera", texto: "Esperando que cargue sus cambios. También podés agregarlos vos acá abajo." };
+      return { tono: "espera", texto: "Esperando que cargue sus cambios. También podés agregarlos vos." };
     }
     if (faltan > 0) {
-      return { tono: "falta", texto: `Te faltan ${faltan} cambio(s) por completar. Cuando estén todos, tocá el botón de arriba para pasar al dominio.` };
+      return { tono: "falta", texto: `${faltan === 1 ? "Te falta 1 cambio" : `Te faltan ${faltan} cambios`} por completar. Después sigue el dominio.` };
     }
-    return { tono: "falta", texto: "Están todos los cambios hechos. Tocá el botón de arriba para que elija el dominio." };
+    return { tono: "falta", texto: "Están todos los cambios hechos: pasalo a elegir el dominio." };
   }
 
   const [tono, texto] = T[c.status] || ["espera", "Etapa sin descripción."];
@@ -358,8 +440,8 @@ function accionPrincipal(c) {
   if (!paso) return null;
 
   const falta =
-    paso.requiere === "demo_url" && !c.demo_url ? "Cargá primero el link de la demo, más abajo." :
-    paso.requiere === "production_url" && !c.production_url ? "Cargá primero el link de producción, más abajo." :
+    paso.requiere === "demo_url" && !c.demo_url ? "Cargá primero el link de la demo, en la pestaña Datos." :
+    paso.requiere === "production_url" && !c.production_url ? "Cargá primero el link de producción, en la pestaña Datos." :
     null;
 
   return { ...paso, bloqueado: Boolean(falta), motivo: falta };
@@ -420,7 +502,7 @@ function bloqueFlujo(c) {
         <summary>Mover el flujo a mano</summary>
         <p class="admin-hint">
           Salida de emergencia: sirve para volver atrás, o para reflejar algo que
-          arreglaste por WhatsApp. El camino normal es el botón de arriba.
+          arreglaste por WhatsApp. El camino normal es el botón de la etapa.
         </p>
 
         <div class="admin-form-grid">
@@ -450,7 +532,7 @@ function bloqueFlujo(c) {
                  placeholder="elcliente.com" data-campo="domain_name">
         </div>
 
-        <p class="admin-hint">La etapa y el dominio se aplican con «Guardar cambios», más abajo.</p>
+        <button type="button" class="btn btn-sm btn-primary" data-accion="guardar-flujo">Guardar etapa y dominio</button>
 
         ${c.client_decision ? `
           <div class="flujo-decision">
@@ -498,11 +580,14 @@ function ficha(c) {
         </p>` : ""}
     </div>
 
-    ${bloquePestanas(c)}
+    <div class="ficha-tabs" role="group" aria-label="Partes de la ficha">
+      ${Object.entries({ avance: "Avance", cobros: "Cobros", datos: "Datos", link: "Accesos" }).map(([k, t]) =>
+        `<button type="button" data-ficha-tab="${k}">${t}</button>`).join("")}
+    </div>
 
-    ${bloqueFlujo(c)}
+    <div data-ficha-panel="avance">${bloqueFlujo(c)}</div>
 
-    <div class="admin-bloque">
+    <div class="admin-bloque" data-ficha-panel="datos">
       <div class="admin-form-grid">
         <div class="form-group">
           <label for="ed-brief-${c.id}">Descripción del proyecto / Brief escrito</label>
@@ -517,21 +602,16 @@ function ficha(c) {
 
       <div class="admin-form-grid">
         <div class="form-group">
-          <label for="ed-precio-${c.id}">Precio de producción (USD)</label>
-          <input type="number" id="ed-precio-${c.id}" min="0" step="1"
-                 value="${Number(c.price_usd) || 0}" data-campo="price_usd">
-        </div>
-        <div class="form-group">
           <label for="ed-proposal-url-${c.id}">Link de la propuesta</label>
           <input type="url" id="ed-proposal-url-${c.id}" value="${escapeHtml(c.proposal_url || "")}"
                  placeholder="https://drive.google.com/..." data-campo="proposal_url">
         </div>
-      </div>
-
       <div class="form-group">
         <label for="ed-proposal-file-${c.id}">Subir / Cambiar PDF de la propuesta</label>
         <input type="file" id="ed-proposal-file-${c.id}" accept="application/pdf" data-campo="proposal_file">
         ${c.proposal_filename && c.proposal_url ? `<button type="button" class="btn btn-sm btn-outline mt-1" data-pdf-url="${escapeHtml(c.proposal_url)}" data-pdf-filename="${escapeHtml(c.proposal_filename)}">${ico("documento", "pico pico-sm")} Ver PDF actual: ${escapeHtml(c.proposal_filename)}</button>` : ""}
+      </div>
+
       </div>
 
       <!-- Presupuesto: documento aparte de la propuesta. La propuesta cuenta
@@ -566,7 +646,7 @@ function ficha(c) {
       <button type="button" class="btn btn-primary btn-sm" data-accion="guardar">Guardar cambios</button>
     </div>
 
-    <div class="admin-bloque">
+    <div class="admin-bloque" data-ficha-panel="avance">
       <label class="admin-bloque-label">Tareas · ${c.tareas_hechas}/${c.tareas_total} completadas</label>
       <div class="admin-tareas" data-zona="tareas"><p class="admin-hint">Cargando…</p></div>
       <div class="admin-link-row" style="margin-top:12px; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -581,8 +661,10 @@ function ficha(c) {
       </div>
     </div>
 
-    ${bloqueCobros(c)}
+    <div data-ficha-panel="cobros">${bloqueCobros(c)}</div>
 
+    <div data-ficha-panel="link">
+      ${bloquePestanas(c)}
     <div class="admin-bloque admin-bloque-peligro">
       <button type="button" class="btn btn-sm btn-outline" data-accion="revocar">
         ${c.is_active ? "Revocar link" : "Reactivar link"}
@@ -590,8 +672,10 @@ function ficha(c) {
       <button type="button" class="btn btn-sm admin-btn-peligro" data-accion="eliminar">
         Eliminar cliente
       </button>
+    </div>
     </div>`;
 
+  conectarTabs(cont);
   conectarFicha(cont, c, link);
   conectarPestanas(cont, c);
   cargarTareas(cont, c);
@@ -613,6 +697,20 @@ function leerArchivoPdf(file) {
     reader.onerror = () => reject(new Error("No se pudo leer el PDF."));
     reader.readAsDataURL(file);
   });
+}
+
+function conectarTabs(ficha) {
+  const mostrar = (k) => {
+    pestanaFicha = k;
+    ficha.querySelectorAll("[data-ficha-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fichaTab === k)));
+    ficha.querySelectorAll("[data-ficha-panel]").forEach((p) => { p.hidden = p.dataset.fichaPanel !== k; });
+  };
+  ficha.querySelectorAll("[data-ficha-tab]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.fichaTab)));
+  mostrar(pestanaFicha);
+
+  ["input", "change"].forEach((ev) => ficha.addEventListener(ev, ({ target }) => {
+    if (target.dataset.campo) target.toggleAttribute("data-sucio", cambio(target));
+  }));
 }
 
 function conectarFicha(ficha, c, link) {
@@ -711,16 +809,9 @@ function conectarFicha(ficha, c, link) {
       return;
     }
 
-    const precio = Number(leer("price_usd"));
-    if (!Number.isFinite(precio) || precio < 0) {
-      avisar("Precio inválido", "Ingresá un número mayor o igual a cero.", "warning");
-      return;
-    }
-
     boton.disabled = true;
     try {
       const datos = await adminActualizarCliente(c.id, {
-        price_usd: precio,
         project_brief: brief || null,
         brief_pdf_url: briefPdfUrl || null,
         brief_pdf_filename: briefPdfName || null,
@@ -745,6 +836,7 @@ function conectarFicha(ficha, c, link) {
         avisar("No se pudo mover el flujo", flujo.error, "error");
         return;
       }
+      limpiarSucios(ficha, (n) => !/^(cb-|plan|nueva-tarea)/.test(n));
 
       await recargar();
 
@@ -762,6 +854,8 @@ function conectarFicha(ficha, c, link) {
       boton.disabled = false;
     }
   });
+
+  accion("guardar-flujo").addEventListener("click", () => accion("guardar").click());
 
   // --- Acción principal de la etapa ---
   // Es el camino normal: un botón que dice exactamente qué va a pasar. La
@@ -789,6 +883,8 @@ function conectarFicha(ficha, c, link) {
         avisar("No se pudo avanzar", res.error, "error");
         return;
       }
+      // Si no, «Guardar» devolvería el proyecto a la etapa vieja del selector.
+      limpiarSucios(ficha, (n) => n === "status");
       await recargar();
       anunciar("Etapa actualizada.");
 
@@ -832,6 +928,8 @@ function conectarFicha(ficha, c, link) {
         avisar("No se pudo reabrir", res.error, "error");
         return;
       }
+      // Si no, «Guardar» devolvería el proyecto a la etapa vieja del selector.
+      limpiarSucios(ficha, (n) => n === "status");
       await recargar();
       anunciar("Decisión reabierta.");
       avisar(
@@ -890,7 +988,10 @@ function conectarFicha(ficha, c, link) {
     campo.value = "";
     if (pdfInput) pdfInput.value = "";
     if (pdfNombreLabel) pdfNombreLabel.textContent = "";
+    limpiarSucios(ficha, (n) => n.startsWith("nueva-tarea"));
     await recargar();
+    // Listo para escribir la siguiente.
+    document.querySelector('.admin-cliente.abierto [data-campo="nueva-tarea"]')?.focus({ preventScroll: true });
   };
 
   accion("add-tarea").addEventListener("click", crearTarea);
@@ -938,6 +1039,7 @@ function conectarFicha(ficha, c, link) {
       avisar("No se pudo eliminar", res.error, "error");
       return;
     }
+    limpiarSucios(ficha);
     expandido = null;
     await recargar();
     avisar("Eliminado", "El cliente y sus datos se borraron.", "success");
@@ -949,8 +1051,13 @@ function conectarFicha(ficha, c, link) {
    ========================================================================== */
 async function cargarTareas(ficha, c) {
   const zona = ficha.querySelector('[data-zona="tareas"]');
+  if (leidas.tareas.has(c.id)) pintarTareas(zona, leidas.tareas.get(c.id));
   const tareas = await adminListarTareas(c.id);
+  leidas.tareas.set(c.id, tareas);
+  pintarTareas(zona, tareas);
+}
 
+function pintarTareas(zona, tareas) {
   zona.innerHTML = "";
   if (tareas.length === 0) {
     zona.innerHTML = `<p class="admin-hint">Sin tareas. Se cargan solas cuando el cliente pide sus cambios.</p>`;
@@ -966,10 +1073,14 @@ async function cargarTareas(ficha, c) {
     check.checked = t.done;
     check.id = `ct-${t.id}`;
     check.addEventListener("change", async () => {
+      // Se ve tachada en el momento; si el servidor la rechaza, vuelve atrás.
       check.disabled = true;
-      const res = await adminMarcarTarea(t.id, check.checked);
+      t.done = check.checked;
+      fila.classList.toggle("hecha", t.done);
+      const res = await adminMarcarTarea(t.id, t.done);
       if (!res.ok) {
-        check.checked = !check.checked;   // el servidor rechazó: revertir
+        check.checked = t.done = !t.done;
+        fila.classList.toggle("hecha", t.done);
         avisar("No se pudo actualizar", res.error, "error");
         check.disabled = false;
         return;
@@ -1206,8 +1317,13 @@ function pintarResumenCobros(zona, c, pagos) {
 async function cargarPagos(ficha, c) {
   const zona = ficha.querySelector('[data-zona="pagos"]');
   const resumen = ficha.querySelector('[data-zona="cobros-resumen"]');
+  if (leidas.pagos.has(c.id)) pintarPagos(zona, resumen, c, leidas.pagos.get(c.id));
   const pagos = await adminListarPagos(c.id);
+  leidas.pagos.set(c.id, pagos);
+  pintarPagos(zona, resumen, c, pagos);
+}
 
+function pintarPagos(zona, resumen, c, pagos) {
   pintarResumenCobros(resumen, c, pagos);
 
   zona.innerHTML = "";
@@ -1229,7 +1345,7 @@ function filaCobro(c, p) {
       : p.status === "en_proceso"
         ? "El cliente abrió el link de Mercado Pago"
         : p.status === "en_revision"
-          ? "Subió el comprobante: revisalo en la pestaña Cobros"
+          ? "Subió el comprobante"
           : `Generado el ${fechaCorta(p.created_at)}${
               p.cuotas_mp ? ` · MP: ${p.cuotas_mp === 1 ? "1 pago" : `hasta ${p.cuotas_mp} cuotas`}` : ""}`;
 
@@ -1259,6 +1375,15 @@ function filaCobro(c, p) {
   if (p.status !== "pagado" && p.status !== "en_revision") {
     boton("Marcar pagado", "btn-outline", () => dialogoCobro(c, { pago: p, marcarPagado: true }),
       `Marcar pagado: ${nombre}`);
+  }
+  if (p.status === "en_revision") {
+    boton("Revisar", "btn-primary", async () => {
+      const { revisarComprobante } = await import("./admin.js");
+      revisarComprobante({
+        id: p.id, kind: p.kind, amountUsd: Number(p.amount_usd) || 0,
+        projectName: c.project_name, clientName: c.client_name,
+      });
+    }, `Revisar el comprobante: ${nombre}`);
   }
   boton("Editar", "btn-outline", () => dialogoCobro(c, { pago: p }), `Editar: ${nombre}`);
   boton("Eliminar", "admin-btn-peligro", () => eliminarCobro(c, p), `Eliminar: ${nombre}`);
@@ -1543,6 +1668,7 @@ function conectarCobros(ficha, c) {
       avisar("No se pudo guardar", res.error, "error");
       return;
     }
+    limpiarSucios(ficha, (n) => n.startsWith("cb-"));
     await recargar();
 
     const cambioPrecio = Number(c.price_usd) !== precio || Number(c.domain_extra_usd ?? 10) !== dominio;
@@ -1583,6 +1709,7 @@ function conectarCobros(ficha, c) {
       avisar("No se pudo aplicar", res.error, "error");
       return;
     }
+    limpiarSucios(ficha, (n) => n.startsWith("plan"));
     await recargar();
     const avisos = Array.isArray(res.avisos) ? res.avisos : [];
     avisar("Plan aplicado",
@@ -1785,6 +1912,6 @@ async function mostrarLinkNuevo(nombre, link) {
    sección dejaría los otros números desactualizados.
    ========================================================================== */
 async function recargar() {
-  const { refrescarTodo } = await import("./admin.js");
-  await refrescarTodo();
+  const { refrescarDatos } = await import("./admin.js");
+  await refrescarDatos();
 }
