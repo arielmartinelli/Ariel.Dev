@@ -176,6 +176,21 @@ export async function getProjects({ forzar = false } = {}) {
   return await fetchProyectosDeSupabase();
 }
 
+/**
+ * Avisa cuando el servidor trae una lista distinta de la que ya se mostró.
+ * getProjects() contesta primero con la copia de este navegador; sin esto,
+ * un proyecto nuevo recién aparecía en la visita siguiente.
+ */
+export function alCambiarProyectos(mostrados, fn) {
+  let firma = JSON.stringify(mostrados);
+  window.addEventListener("projects-updated", (e) => {
+    const nueva = JSON.stringify(e.detail);
+    if (nueva === firma) return;
+    firma = nueva;
+    fn(e.detail);
+  });
+}
+
 async function revalidarProyectosEnSegundoPlano() {
   try {
     const actualizados = await fetchProyectosDeSupabase();

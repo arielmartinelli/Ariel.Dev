@@ -9,7 +9,7 @@
  * Las tarjetas son las mismas de la home (trabajos.js): marco de navegador
  * con la captura de PC en la computadora y teléfono en el celular.
  */
-import { getProjects } from "../projects.js";
+import { getProjects, alCambiarProyectos } from "../projects.js";
 import { tarjeta, inicialSiFalta, etiqueta } from "./trabajos.js";
 import { menu, alVer } from "./efectos.js";
 
@@ -33,19 +33,27 @@ async function proyectos(cont) {
   };
 
   if (filtro !== "todos") {
-    pintar(filtro);
-    if (!cont.querySelector(".obra")) cont.closest("section")?.setAttribute("hidden", "");
+    const mostrar = () => {
+      pintar(filtro);
+      cont.closest("section")?.toggleAttribute("hidden", !cont.querySelector(".obra"));
+    };
+    mostrar();
+    alCambiarProyectos(lista, (nuevos) => { lista = nuevos; mostrar(); });
     return;
   }
 
   // /proyectos: botones para filtrar por tipo, con la cantidad de cada uno.
   const desdeUrl = new URLSearchParams(location.search).get("tipo");
-  const cats = [...new Set(lista.map((p) => p.category).filter(Boolean))];
-  let actual = cats.includes(desdeUrl) ? desdeUrl : "todos";
-  if (filtros) {
+  const categorias = () => [...new Set(lista.map((p) => p.category).filter(Boolean))];
+  let actual = categorias().includes(desdeUrl) ? desdeUrl : "todos";
+  const pintarFiltros = () => {
+    if (!filtros) return;
     const boton = (c, n, txt) => `<button type="button" data-cat="${c}" aria-pressed="${c === actual}">${txt}<span>${n}</span></button>`;
     filtros.innerHTML = boton("todos", lista.length, "Todos") +
-      cats.map((c) => boton(c, lista.filter((p) => p.category === c).length, etiqueta(c))).join("");
+      categorias().map((c) => boton(c, lista.filter((p) => p.category === c).length, etiqueta(c))).join("");
+  };
+  if (filtros) {
+    pintarFiltros();
     filtros.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-cat]");
       if (!b) return;
@@ -58,6 +66,12 @@ async function proyectos(cont) {
     });
   }
   pintar(actual);
+  alCambiarProyectos(lista, (nuevos) => {
+    lista = nuevos;
+    if (!categorias().includes(actual)) actual = "todos";
+    pintarFiltros();
+    pintar(actual);
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

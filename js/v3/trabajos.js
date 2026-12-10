@@ -9,14 +9,14 @@
  * (public/images/movil/<id>.webp). La del medio queda grande y de frente;
  * las demás giran alrededor de un punto debajo y se achican. Se pasa con el
  * dedo o con las flechas, y es infinita: después de la última vuelve la
- * primera. La sexta carta lleva a /proyectos. Tocar una de costado la trae
+ * primera. La última carta lleva a /proyectos. Tocar una de costado la trae
  * al medio; tocar la del medio abre el sitio.
  *
  * Si falta una captura, se muestra la inicial del proyecto.
  */
 import { escapeHtml, safeUrl } from "../security.js";
 
-const EN_PORTADA = 5;
+const MINIMO_PORTADA = 5;
 const ETIQUETAS = { landing: "Landing page", custom: "Desarrollo a medida", ecommerce: "Tienda online", portfolio: "Sitio de marca", invitacion: "Invitación digital" };
 export const etiqueta = (c) => ETIQUETAS[c] || c || "Proyecto";
 
@@ -38,10 +38,10 @@ export function tarjeta(p, i) {
   return `${abre}
       <div class="obra-marco">
         <div class="obra-barra"><i></i><i></i><i></i><span>${escapeHtml(dominioDe(url))}</span></div>
-        <div class="obra-pc"><img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(url, "pc")) : ""}"></div>
+        <div class="obra-pc"><img src="/images/pc/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(id, "pc")) : ""}"></div>
       </div>
       <div class="obra-tel"><div class="obra-pantalla">
-        <img src="/images/movil/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(url, "movil")) : ""}" draggable="false">
+        <img src="/images/movil/${id}.webp" alt="" loading="lazy" decoding="async" data-inicial="${inicial}" data-respaldo="${tieneLink ? escapeHtml(capturaRemota(id, "movil")) : ""}" draggable="false">
       </div></div>
       <div class="obra-datos">
         <span class="mono">${String(i + 1).padStart(2, "0")}</span>
@@ -53,18 +53,11 @@ export function tarjeta(p, i) {
 }
 
 /**
- * Captura sacada en el momento por un servicio externo. Es el respaldo para
- * un proyecto recién cargado desde el panel, que todavía no tiene su archivo
- * en public/images/pc|movil: así no queda la inicial hasta el próximo
- * deploy. Las capturas propias siguen siendo las primeras (cargan rápido y
- * no dependen de nadie).
+ * Respaldo para un proyecto recién cargado desde el panel, que todavía no
+ * tiene su archivo en public/images/pc|movil: la foto la saca /api/captura.
+ * Las capturas propias siguen siendo las primeras.
  */
-function capturaRemota(url, tipo) {
-  const base = "https://image.thum.io/get/noanimate/";
-  return tipo === "pc"
-    ? `${base}width/1440/crop/900/viewportWidth/1440/${url}`
-    : `${base}width/780/crop/1688/viewportWidth/390/${url}`;
-}
+const capturaRemota = (id, tipo) => `/api/captura?id=${id}&t=${tipo}`;
 
 /** Sin captura: primero la remota y, si tampoco hay, la inicial del proyecto. */
 export function inicialSiFalta(raiz) {
@@ -90,10 +83,11 @@ export function pintarTrabajos(proyectos) {
   const pista = document.getElementById("trabajos-pista");
   const cuenta = document.getElementById("trabajos-cuenta");
   if (!pista) return;
-  // Primero los marcados «en la portada» desde el panel, en el orden de la
+  // Van TODOS los marcados «en la portada» desde el panel, en el orden de la
   // lista; si son menos de 5, se completa con los siguientes.
   const marcados = proyectos.filter((p) => p.isFeatured);
-  const lista = [...marcados, ...proyectos.filter((p) => !p.isFeatured)].slice(0, EN_PORTADA);
+  const lista = [...marcados, ...proyectos.filter((p) => !p.isFeatured)]
+    .slice(0, Math.max(MINIMO_PORTADA, marcados.length));
   const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
     <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">
@@ -154,7 +148,14 @@ export function iniciarGaleria() {
 /* ---------------------------- Celular ---------------------------- */
 const ICONO = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 
+let escuchas = null;   // los eventos de la rueda dibujada ahora
+
 function rueda(pista, lista, total) {
+  // Si se vuelve a dibujar (llegó una lista más nueva), se sueltan los
+  // eventos de la rueda anterior: si no, quedarían dos moviéndose a la vez.
+  escuchas?.abort();
+  escuchas = new AbortController();
+  const { signal } = escuchas;
   const pie = document.getElementById("rueda-pie");
   const cartas = [...pista.querySelectorAll(".obra")];
   const n = cartas.length;
@@ -219,7 +220,7 @@ function rueda(pista, lista, total) {
     arrastrando = true; movio = false;
     x0 = ultX = e.clientX; ultT = performance.now(); p0 = pos; vel = 0;
     cancelAnimationFrame(raf); raf = 0;
-  });
+  }, { signal });
   window.addEventListener("pointermove", (e) => {
     if (!arrastrando) return;
     const dx = e.clientX - x0;
@@ -229,14 +230,14 @@ function rueda(pista, lista, total) {
     ultX = e.clientX; ultT = t;
     pos = meta = p0 - dx / (ancho() * 0.85);
     pintar();
-  }, { passive: true });
+  }, { passive: true, signal });
   const soltar = () => {
     if (!arrastrando) return;
     arrastrando = false;
     ir(Math.round(pos - vel * 2.2));
   };
-  window.addEventListener("pointerup", soltar);
-  window.addEventListener("pointercancel", soltar);
+  window.addEventListener("pointerup", soltar, { signal });
+  window.addEventListener("pointercancel", soltar, { signal });
 
   // Un toque: si se arrastró, no abre nada; si es una carta de costado, la trae.
   pista.addEventListener("click", (e) => {
@@ -245,8 +246,8 @@ function rueda(pista, lista, total) {
     if (!carta) return;
     const d = distancia(Number(carta.dataset.i), pos);
     if (movio || Math.abs(d) > 0.5) { e.preventDefault(); e.stopPropagation(); if (!movio) ir(Math.round(pos + d)); }
-  }, true);
+  }, { capture: true, signal });
 
-  window.addEventListener("resize", pintar, { passive: true });
+  window.addEventListener("resize", pintar, { passive: true, signal });
   pintar();
 }

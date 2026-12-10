@@ -6,7 +6,7 @@
  * Los datos (proyectos y reseñas) salen de los mismos módulos que usa el
  * resto del sitio: projects.js y reviews.js.
  */
-import { getProjects } from "../projects.js";
+import { getProjects, alCambiarProyectos } from "../projects.js";
 import { obtenerResenasPublicas } from "../reviews.js";
 import { estrellas } from "../iconos.js";
 import { escapeHtml } from "../security.js";
@@ -97,6 +97,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       seguro("trabajos", () => pintarTrabajos(proyectos));
       seguro("galeria", iniciarGaleria);
       seguro("cinta", () => cinta(proyectos.map((p) => p.title).filter(Boolean)));
+      alCambiarProyectos(proyectos, (nuevos) => {
+        if (!nuevos.length) return;
+        seguro("trabajos", () => pintarTrabajos(nuevos));
+        window.dispatchEvent(new Event("resize")); // la galería de PC vuelve a medir
+      });
     }
   } catch (e) {
     console.warn("[v3] proyectos:", e?.message || e);
