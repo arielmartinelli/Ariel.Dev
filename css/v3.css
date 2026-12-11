@@ -867,7 +867,10 @@ ul, ol { list-style: none; }
   .rueda-botones .boton { padding: 13px 20px; font-size: 15px; }
 
   /* ---------- servicios: se apilan como cartas al bajar ---------- */
-  .servicio { position: sticky; top: calc(64px + var(--n, 0) * 12px); background: var(--papel); padding: 22px 0; box-shadow: 0 -10px 24px -18px rgba(14, 14, 12, .35); }
+  .servicios-lista { border-top: 0; }
+  /* la sombra va solo hacia arriba y en las que se apilan: no asoma por los costados */
+  .servicio { position: sticky; top: calc(64px + var(--n, 0) * 12px); background: var(--papel); padding: 22px 0; }
+  .servicio + .servicio { box-shadow: 0 -12px 14px -14px rgba(14, 14, 12, .3); }
   .servicio:nth-child(2) { --n: 1; } .servicio:nth-child(3) { --n: 2; } .servicio:nth-child(4) { --n: 3; }
   .servicio::before, .al-ver-servicio::after { display: none; }
   .servicio-nombre { white-space: normal; }
