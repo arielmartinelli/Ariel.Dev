@@ -23,6 +23,10 @@
     {
       "source": "/proyectos",
       "destination": "/proyectos.html"
+    },
+    {
+      "source": "/sistemas",
+      "destination": "/sistemas.html"
     }
   ],
 

@@ -17,6 +17,10 @@ import { iniciarArmado } from "./armado.js";
 import { pintarTrabajos, iniciarGaleria } from "./trabajos.js";
 import { menu, alVer, cinta, proceso } from "./efectos.js";
 
+// En prueba: los trabajos en calecita 3D (PC), solo con ?calecita en la dirección.
+const PRUEBA_CALECITA = new URLSearchParams(location.search).has("calecita");
+const montarCalecita = (proyectos) => import("./calecita.js").then((m) => m.calecita(proyectos)).catch((e) => console.warn("[v3] calecita:", e?.message || e));
+
 const seguro = (nombre, fn) => {
   try { return fn(); } catch (e) { console.warn(`[v3] ${nombre}:`, e?.message || e); }
 };
@@ -95,11 +99,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const proyectos = await getProjects();
     if (Array.isArray(proyectos) && proyectos.length) {
       seguro("trabajos", () => pintarTrabajos(proyectos));
-      seguro("galeria", iniciarGaleria);
+      if (PRUEBA_CALECITA) montarCalecita(proyectos); else seguro("galeria", iniciarGaleria);
       seguro("cinta", () => cinta(proyectos.map((p) => p.title).filter(Boolean)));
       alCambiarProyectos(proyectos, (nuevos) => {
         if (!nuevos.length) return;
         seguro("trabajos", () => pintarTrabajos(nuevos));
+        if (PRUEBA_CALECITA) montarCalecita(nuevos);
         window.dispatchEvent(new Event("resize")); // la galería de PC vuelve a medir
       });
     }

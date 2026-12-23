@@ -49,6 +49,7 @@ const DEFAULT_CATEGORIES = [
   { id: "portfolio", label: "Portfolio" },
   { id: "custom", label: "Custom App" },
   { id: "invitacion", label: "Tarjeta de Invitación" },
+  { id: "sistemas", label: "Sistemas y apps" },
 ];
 
 const CLAVE_PROYECTOS = "portfolio_projects_v2";

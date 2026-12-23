@@ -51,6 +51,11 @@ function rutasLimpias() {
       req.url = '/proyectos.html';
     }
 
+    // /sistemas — los sistemas propios, con ejemplos simulados
+    if (/^\/sistemas\/?$/.test(url)) {
+      req.url = '/sistemas.html';
+    }
+
     next();
   };
 
@@ -93,6 +98,7 @@ export default defineConfig({
         // Listado completo de proyectos. Aparte del landing a proposito: no
         // baja el cotizador, ni el PDF, ni Lenis, ni los efectos de scroll.
         proyectos: resolve(__dirname, 'proyectos.html'),
+        sistemas: resolve(__dirname, 'sistemas.html'),
 
         landing: resolve(__dirname, 'ventajas-landing.html'),
         ecommerce: resolve(__dirname, 'ventajas-ecommerce.html'),

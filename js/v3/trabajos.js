@@ -17,7 +17,7 @@
 import { escapeHtml, safeUrl } from "../security.js";
 
 const MINIMO_PORTADA = 5;
-const ETIQUETAS = { landing: "Landing page", custom: "Desarrollo a medida", ecommerce: "Tienda online", portfolio: "Sitio de marca", invitacion: "Invitación digital" };
+const ETIQUETAS = { landing: "Landing page", custom: "Desarrollo a medida", ecommerce: "Tienda online", portfolio: "Sitio de marca", invitacion: "Invitación digital", sistemas: "Sistemas y apps" };
 export const etiqueta = (c) => ETIQUETAS[c] || c || "Proyecto";
 
 export function dominioDe(url) {
@@ -90,20 +90,26 @@ export function inicialSiFalta(raiz) {
   });
 }
 
+/**
+ * Los trabajos de la home: TODOS los marcados «en la portada» desde el panel,
+ * en el orden de la lista; si son menos de 5, se completa con los siguientes.
+ */
+export function dePortada(proyectos) {
+  const marcados = proyectos.filter((p) => p.isFeatured);
+  return [...marcados, ...proyectos.filter((p) => !p.isFeatured)]
+    .slice(0, Math.max(MINIMO_PORTADA, marcados.length));
+}
+
 export function pintarTrabajos(proyectos) {
   const pista = document.getElementById("trabajos-pista");
   const cuenta = document.getElementById("trabajos-cuenta");
   if (!pista) return;
-  // Van TODOS los marcados «en la portada» desde el panel, en el orden de la
-  // lista; si son menos de 5, se completa con los siguientes.
-  const marcados = proyectos.filter((p) => p.isFeatured);
-  const lista = [...marcados, ...proyectos.filter((p) => !p.isFeatured)]
-    .slice(0, Math.max(MINIMO_PORTADA, marcados.length));
+  const lista = dePortada(proyectos);
   const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
     <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">
       <div class="obra-tel">${barraEstado()}<div class="obra-pantalla obra-todas-pantalla">
-        <b>${proyectos.length}</b><span>páginas publicadas</span>
+        <b>${proyectos.length}</b><span>proyectos publicados</span>
         <em class="boton boton-senal">Ver todas</em>
       </div></div>
     </a>
@@ -112,7 +118,7 @@ export function pintarTrabajos(proyectos) {
       <a class="boton boton-borde" href="/proyectos">Ver los ${proyectos.length} proyectos</a>
     </div>`;
   pista.setAttribute("aria-busy", "false");
-  if (cuenta) cuenta.textContent = `${proyectos.length} páginas publicadas`;
+  if (cuenta) cuenta.textContent = `${proyectos.length} proyectos publicados`;
   inicialSiFalta(pista);
   rueda(pista, lista, proyectos.length);
 }
@@ -173,7 +179,7 @@ function rueda(pista, lista, total) {
   if (!pie || !n) return;
   // Datos de cada carta para el texto de abajo (la última es «Ver todas»).
   const datos = [...lista.map((p) => ({ titulo: p.title || "", cat: etiqueta(p.category) })),
-    { titulo: `${total} páginas publicadas`, cat: "Tocá para ver todas" }];
+    { titulo: `${total} proyectos publicados`, cat: "Tocá para ver todas" }];
 
   pie.innerHTML = `
     <div class="rueda-info"><span class="mono" id="rueda-num"></span><b id="rueda-titulo"></b><span id="rueda-cat"></span></div>

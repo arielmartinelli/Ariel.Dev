@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sistemas propios | Ariel.Dev — Desarrollo web en Córdoba</title>
+    <meta name="description" content="Herramientas propias que automatizan trabajo repetido: envío de mensajes, búsqueda de contactos y un asistente con IA para videollamadas.">
+    <meta name="author" content="Ariel Martinelli">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://arieldev.com/sistemas">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ariel.Dev">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:title" content="Sistemas propios | Ariel.Dev">
+    <meta property="og:description" content="Herramientas propias que automatizan trabajo repetido: envío de mensajes, búsqueda de contactos y un asistente con IA para videollamadas.">
+    <meta property="og:url" content="https://arieldev.com/sistemas">
+    <meta property="og:image" content="https://arieldev.com/images/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    <meta name="theme-color" content="#eeebe3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/v3.css">
+    <link rel="stylesheet" href="/css/sistemas.css">
+</head>
+<body>
+  <a class="sr-only" href="#principal">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <a href="/" class="marca" aria-label="Ariel.Dev, inicio"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="/#trabajos">Trabajos</a>
+      <a href="/#servicios">Servicios</a>
+      <a href="/#proceso">Proceso</a>
+      <a href="/proyectos">Proyectos</a>
+      <a href="/#contacto">Contacto</a>
+    </nav>
+    <button class="boton-menu" id="abrir-menu" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span class="hamburguesa" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  </header>
+
+  <div class="menu-movil" id="menu-movil" aria-hidden="true">
+    <div class="menu-movil-top">
+      <span class="marca"><span class="marca-acento">&lt;</span>Ariel<span class="marca-acento">.Dev /&gt;</span></span>
+      <button class="boton-menu boton-cerrar" id="cerrar-menu" aria-label="Cerrar menú"><span class="hamburguesa abierta" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    </div>
+    <nav aria-label="Menú">
+      <a href="/#trabajos"><span class="mono">01</span>Trabajos</a>
+      <a href="/#servicios"><span class="mono">02</span>Servicios</a>
+      <a href="/#proceso"><span class="mono">03</span>Proceso</a>
+      <a href="/proyectos"><span class="mono">04</span>Proyectos</a>
+      <a href="/#contacto"><span class="mono">05</span>Contacto</a>
+    </nav>
+    <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
+  </div>
+
+  <main id="principal" class="pagina">
+    <div class="envoltura pagina-cabeza">
+      <a class="volver" href="/proyectos">← Proyectos</a>
+      <h1 class="pagina-titulo" style="margin-top:22px">Sistemas</h1>
+      <p class="pagina-bajada">Herramientas que programé para sacar de encima tareas repetidas. Son de uso privado, así que acá te muestro cómo funcionan con un ejemplo.</p>
+    </div>
+    <div class="capa">
+    <section class="sistema " id="enviador" aria-labelledby="enviador-t">
+      <div class="envoltura sistema-fila">
+        <div class="sistema-texto">
+          <span class="mono sistema-num">01</span>
+          <h2 id="enviador-t">Enviador de mensajes</h2>
+          <p>Programa de escritorio que manda mensajes de WhatsApp personalizados a una lista de contactos, uno por uno y con pausas.</p>
+          <ul><li><b>Carga la lista</b><span>Desde Excel, Google Sheets, CSV o el calendario.</span></li><li><b>Personaliza</b><span>Cada mensaje sale con el nombre, el día y la hora de esa persona.</span></li><li><b>Programa y controla</b><span>Envíos por tandas, pausa, reporte final y aviso de repetidos.</span></li></ul>
+        </div>
+        <figure class="sistema-demo">
+          <div class="ventana" aria-hidden="true"><div class="ventana-barra"><i></i><i></i><i></i><span>Enviador de mensajes</span></div><div class="env"><div class="env-lista"><div class="env-cab"><b>Lista de hoy</b><span data-cuenta>0 de 5</span></div><div class="env-progreso"><i></i></div><ol></ol></div>
+            <div class="env-chat"><div class="env-plantilla"><span class="mono">Plantilla</span><p>Hola <em>{Nombre}</em>, te recuerdo tu turno del <em>{Día}</em> a las <em>{Hora}</em>. Me confirmás?</p></div><div class="env-globos"></div></div></div></div>
+          <figcaption class="mono">Ejemplo simulado, con datos inventados</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sistema tinta" id="buscador" aria-labelledby="buscador-t">
+      <div class="envoltura sistema-fila">
+        <div class="sistema-texto">
+          <span class="mono sistema-num">02</span>
+          <h2 id="buscador-t">Buscador de negocios</h2>
+          <p>Le decís un rubro y una ciudad, y arma una lista de negocios de Google Maps con sus datos públicos, ordenada por interés.</p>
+          <ul><li><b>Busca solo</b><span>52 rubros y 40 ciudades de Argentina y Brasil.</span></li><li><b>Ordena</b><span>Puntúa cada negocio según reglas que se pueden cambiar.</span></li><li><b>Hace el seguimiento</b><span>Muestra a quién ya se contactó y quién respondió.</span></li></ul>
+        </div>
+        <figure class="sistema-demo">
+          <div class="ventana" aria-hidden="true"><div class="ventana-barra"><i></i><i></i><i></i><span>Buscador de negocios</span></div><div class="bus"><div class="bus-form"><span class="bus-campo" data-rubro></span><span class="bus-campo" data-ciudad></span><span class="bus-boton">Buscar</span></div>
+            <div class="bus-cuerpo"><div class="bus-mapa"><svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice"><path class="agua" d="M-10 250C60 220 90 300 160 280s90-70 160-50v140H-10z"/><g class="calles"><path d="M-10 60L310 20M-10 140L310 100M-10 220L310 180M-10 300L310 262"/><path d="M40-10L70 370M120-10L150 370M200-10L230 370M270-10L300 370"/></g><path class="avenida" d="M-10 190C80 170 180 160 310 70"/><g class="pines"></g></svg></div><ol class="bus-lista"></ol></div></div></div>
+          <figcaption class="mono">Ejemplo simulado, con datos inventados</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sistema " id="susurro" aria-labelledby="susurro-t">
+      <div class="envoltura sistema-fila">
+        <div class="sistema-texto">
+          <span class="mono sistema-num">03</span>
+          <h2 id="susurro-t">Susurro</h2>
+          <p>Extensión de Chrome para equipos de ventas. Escucha la videollamada cuando se la activa y sugiere qué preguntar, en una ventanita que solo ve quien vende.</p>
+          <ul><li><b>Transcribe en vivo</b><span>Separa lo que dice cada persona.</span></li><li><b>Sugiere con IA</b><span>Usa la guía de ventas del propio equipo.</span></li><li><b>Con límites claros</b><span>Se activa a mano, se pausa cuando quieras y tiene un tope de gasto por persona.</span></li></ul>
+        </div>
+        <figure class="sistema-demo">
+          <div class="ventana" aria-hidden="true"><div class="ventana-barra"><i></i><i></i><i></i><span>Videollamada</span></div><div class="sus"><div class="sus-video"><div class="sus-persona"><b>L</b><span>Lucía, clienta</span></div><div class="sus-persona yo"><b>V</b><span>Vos</span></div></div>
+            <p class="sus-dice"><span class="sus-onda"><i></i><i></i><i></i><i></i></span><q></q></p>
+            <div class="sus-panel"><div class="sus-panel-cab"><b>Susurro</b><span class="mono">escuchando</span></div><p class="sus-tip"></p><ul></ul></div></div></div>
+          <figcaption class="mono">Ejemplo simulado, con datos inventados</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="tinta cierre" aria-labelledby="cierre-titulo">
+      <div class="envoltura">
+        <span class="mono seccion-num">Contacto</span>
+        <h2 id="cierre-titulo" style="margin-top:18px">¿Qué tarea te <span class="acento">sacamos?</span></h2>
+        <p>Contame qué hacés a mano todos los días y vemos si se puede automatizar.</p>
+        <div class="pagina-acciones">
+          <a class="boton boton-senal" href="https://wa.me/543516121498?text=Hola%20Ariel%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20contarte%20mi%20proyecto." target="_blank" rel="noopener noreferrer">Escribime por WhatsApp <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="boton boton-borde" href="mailto:ariel.martinelli.dev@gmail.com">Correo</a>
+        </div>
+      </div>
+      <footer class="pie mono">
+        <span>© 2026 Ariel.Dev · Córdoba, Argentina</span>
+        <span class="pie-links">
+          <a href="/">Inicio</a>
+          <a href="/proyectos">Proyectos</a>
+          <a href="/resena">Dejar una reseña</a>
+        </span>
+      </footer>
+    </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/v3/sistemas.js"></script>
+</body>
+</html>

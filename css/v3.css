@@ -532,6 +532,37 @@ ul, ol { list-style: none; }
 .obra-final p { font-size: clamp(26px, 2.4vw, 36px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; }
 .rueda-pie { display: none; }
 
+/* calecita 3D (PC, en prueba: js/v3/calecita.js) */
+.calecita { display: none; }
+@media (min-width: 861px) {
+  .con-calecita .trabajos-pista { display: none; }
+  .con-calecita .trabajos-fijo { padding-top: 92px; }
+  .con-calecita .trabajos-cabeza { margin-bottom: 0; }
+  .calecita { display: flex; flex-direction: column; flex: 1; min-height: 0; max-height: 860px; }
+  .calecita-escena { flex: 1; min-height: 0; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 42%; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .calecita-escena.arrastrando { cursor: grabbing; }
+  .calecita-piso { --ancho: min(46vw, calc((100svh - 410px) * 1.6), 760px); width: var(--ancho); aspect-ratio: 16 / 10; transform-style: preserve-3d; transform: translateZ(calc(var(--radio, 600px) * -1)) rotateZ(-3deg) rotateX(var(--ix, -7deg)) rotateY(var(--iy, 0deg)); }
+  .calecita-aro { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+  .placa { position: absolute; inset: 0; transform-style: preserve-3d; color: inherit; cursor: inherit; }
+  .placa.de-frente { cursor: pointer; }
+  .arrastrando .placa { cursor: grabbing; }
+  .placa i { position: absolute; inset: 0; border-radius: 18px; background: #33322d; box-shadow: inset 0 0 0 1px #4a4942; }
+  .placa-cara { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; background: #1b1b18; border: 8px solid #1b1b18; transform: translateZ(9px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .placa-dorso { transform: rotateY(180deg) translateZ(10px); }
+  .placa-cara::after { content: ""; position: absolute; inset: -8px; background: #0e0e0c; opacity: var(--sombra, 0); }
+  .placa-cara img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 10px; }
+  .placa:focus-visible { outline: none; }
+  .placa:focus-visible .placa-cara { border-color: var(--senal); }
+  .calecita-pie { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 0 var(--gutter) clamp(24px, 4vh, 44px); }
+  .calecita-info { display: grid; gap: 4px; }
+  .calecita-info .mono { color: var(--senal-claro); }
+  .calecita-info b { font-size: clamp(32px, 3.6vw, 60px); line-height: 1; font-weight: 760; letter-spacing: -0.04em; }
+  .calecita-info span:last-child { color: #8f8a7e; font-size: 15px; }
+  .calecita-botones { display: flex; align-items: center; gap: 10px; }
+  .calecita-botones button { width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(238, 235, 227, .3); display: grid; place-items: center; transition: background .2s, color .2s; }
+  .calecita-botones button:hover { background: var(--papel); color: var(--tinta); }
+}
+
 /* ==========================================================================
    SERVICIOS — índice editorial
    ========================================================================== */
