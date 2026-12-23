@@ -105,18 +105,13 @@ export function pintarTrabajos(proyectos) {
   const cuenta = document.getElementById("trabajos-cuenta");
   if (!pista) return;
   const lista = dePortada(proyectos);
-  const resto = Math.max(0, proyectos.length - lista.length);
   pista.innerHTML = lista.map(tarjeta).join("") + `
     <a class="obra obra-todas" href="/proyectos" data-i="${lista.length}" aria-label="Ver los ${proyectos.length} proyectos">
       <div class="obra-tel">${barraEstado()}<div class="obra-pantalla obra-todas-pantalla">
         <b>${proyectos.length}</b><span>proyectos publicados</span>
         <em class="boton boton-senal">Ver todas</em>
       </div></div>
-    </a>
-    <div class="obra-final">
-      <p>${resto ? `Y ${resto} más.` : "Esos son todos, por ahora."}</p>
-      <a class="boton boton-borde" href="/proyectos">Ver los ${proyectos.length} proyectos</a>
-    </div>`;
+    </a>`;
   pista.setAttribute("aria-busy", "false");
   if (cuenta) cuenta.textContent = `${proyectos.length} proyectos publicados`;
   inicialSiFalta(pista);
@@ -125,42 +120,6 @@ export function pintarTrabajos(proyectos) {
 
 const esCelular = () => window.matchMedia("(max-width: 860px)").matches;
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* ------------------------------ PC ------------------------------ */
-export function iniciarGaleria() {
-  const alto = document.getElementById("trabajos-alto");
-  const pista = document.getElementById("trabajos-pista");
-  if (!alto || !pista) return;
-  let recorrido = 0;
-
-  const medir = () => {
-    if (esCelular()) { alto.style.height = ""; pista.style.transform = ""; return; }
-    recorrido = Math.max(0, pista.scrollWidth - window.innerWidth);
-    alto.style.height = `${window.innerHeight + recorrido}px`;
-  };
-
-  let ultimoY = window.scrollY, inclinacion = 0, raf = 0;
-  const cuadro = () => {
-    raf = 0;
-    if (esCelular()) return;
-    const r = alto.getBoundingClientRect();
-    const total = r.height - window.innerHeight;
-    const p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
-    const vel = window.scrollY - ultimoY;
-    ultimoY = window.scrollY;
-    const objetivo = quieto() ? 0 : Math.max(-4, Math.min(4, vel * 0.08));
-    inclinacion += (objetivo - inclinacion) * 0.15;
-    pista.style.transform = `translate3d(${(-p * recorrido).toFixed(1)}px,0,0) skewX(${(-inclinacion).toFixed(2)}deg)`;
-    if (Math.abs(inclinacion) > 0.05) raf = requestAnimationFrame(cuadro);
-  };
-  const pedir = () => { if (!raf) raf = requestAnimationFrame(cuadro); };
-
-  window.addEventListener("scroll", pedir, { passive: true });
-  window.addEventListener("resize", () => { medir(); pedir(); }, { passive: true });
-  new ResizeObserver(() => { medir(); pedir(); }).observe(pista);
-  medir();
-  pedir();
-}
 
 /* ---------------------------- Celular ---------------------------- */
 const ICONO = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;

@@ -1,12 +1,12 @@
 /**
  * calecita.js — los trabajos de la home en computadora, como una calecita 3D.
  *
- * EN PRUEBA: solo se ve entrando con ?calecita en la dirección (ver main.js).
- * Sin eso la home sigue con la galería de siempre y este archivo ni se baja.
+ * Cada trabajo es una placa con espesor, parada en un círculo que se gira
+ * arrastrando con el mouse o con las flechas de abajo. El scroll no la mueve:
+ * solo baja la página. Al soltar, siempre queda una de frente. Tocar la de
+ * frente abre el sitio; tocar otra la trae. La última lleva a /proyectos.
  *
- * Cada trabajo es una placa con espesor, parada en un círculo que gira al
- * bajar, al arrastrar con el mouse o con las flechas. Al soltar, siempre
- * queda una de frente. Tocar la de frente abre el sitio; tocar otra la trae.
+ * En el celular no se dibuja: ahí van los teléfonos (rueda, en trabajos.js).
  */
 import { escapeHtml, safeUrl } from "../security.js";
 import { dePortada, etiqueta, inicialSiFalta } from "./trabajos.js";
@@ -33,23 +33,33 @@ function placa(p, i) {
   </a>`;
 }
 
+/** La última placa: el acceso a la lista completa. */
+const placaTodos = (total, i) => `<a class="placa placa-todos" data-i="${i}" draggable="false" href="/proyectos" aria-label="Ver todos los proyectos">
+    ${CAPAS.map((z) => `<i style="transform:translateZ(${z}px)"></i>`).join("")}
+    ${["", " placa-dorso"].map((c) => `<span class="placa-cara${c}"><span class="placa-todos-texto"><small>${total} proyectos</small><b>Ver todos los proyectos</b>${flecha("M5 12h14M13 6l6 6-6 6")}</span></span>`).join("")}
+  </a>`;
+
 export function calecita(proyectos) {
   const seccion = document.getElementById("trabajos");
-  const alto = document.getElementById("trabajos-alto");
   const cabeza = seccion?.querySelector(".trabajos-cabeza");
-  if (!alto || !cabeza) return;
+  if (!cabeza) return;
   escuchas?.abort();
   escuchas = new AbortController();
   const { signal } = escuchas;
+  // En el celular no se arma, así no baja las capturas grandes. Si la ventana
+  // se agranda, se arma en ese momento.
+  if (!enPC.matches) {
+    enPC.addEventListener("change", () => calecita(proyectos), { signal });
+    return;
+  }
 
   const lista = dePortada(proyectos);
-  const n = lista.length;
-  seccion.classList.add("con-calecita");
+  const n = lista.length + 1;
   seccion.querySelector(".calecita")?.remove();
   const caja = document.createElement("div");
   caja.className = "calecita";
   caja.innerHTML = `
-    <div class="calecita-escena"><div class="calecita-piso"><div class="calecita-aro">${lista.map(placa).join("")}</div></div></div>
+    <div class="calecita-escena"><div class="calecita-piso"><div class="calecita-aro">${lista.map(placa).join("")}${placaTodos(proyectos.length, n - 1)}</div></div></div>
     <div class="calecita-pie">
       <div class="calecita-info" aria-live="polite"><span class="mono"></span><b></b><span></span></div>
       <div class="calecita-botones">
@@ -70,29 +80,21 @@ export function calecita(proyectos) {
   const paso = 360 / n;
   const modulo = (x) => ((x % n) + n) % n;
 
-  let pos = 0, scroll = 0, extra = 0, actual = -1, raf = 0, reposo = 0;
+  let pos = 0, meta = 0, actual = -1, raf = 0;
   let mx = 0, my = 0, px = 0, py = 0;            // el mouse inclina apenas el piso
-  let arrastra = false, movio = false, x0 = 0, e0 = 0;
+  let arrastra = false, movio = false, x0 = 0, m0 = 0;
 
   const medir = () => {
-    if (!enPC.matches) { alto.style.height = ""; return; }
-    alto.style.height = `${Math.round(window.innerHeight * (1 + (n - 1) * 0.42))}px`;
+    if (!enPC.matches) return;
     const w = placas[0].offsetWidth;
     const radio = Math.max(w * 0.72, (w / 2 / Math.tan(Math.PI / n)) * 1.16);
     piso.style.setProperty("--radio", `${radio.toFixed(0)}px`);
     placas.forEach((c, i) => { c.style.transform = `rotateY(${(i * paso).toFixed(3)}deg) translateZ(${radio.toFixed(1)}px)`; });
-    leer();
-  };
-
-  const leer = () => {
-    const r = alto.getBoundingClientRect();
-    const total = r.height - window.innerHeight;
-    scroll = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) * (n - 1) : 0;
   };
 
   const pintar = () => {
     aro.style.transform = `rotateY(${(-pos * paso).toFixed(3)}deg)`;
-    piso.style.setProperty("--ix", `${(-7 - py * 4).toFixed(2)}deg`);
+    piso.style.setProperty("--ix", `${(-2 - py * 2).toFixed(2)}deg`);
     piso.style.setProperty("--iy", `${(px * 5).toFixed(2)}deg`);
     placas.forEach((c, i) => {
       // 1 de frente, 0 en el fondo: las de atrás quedan más oscuras.
@@ -104,13 +106,12 @@ export function calecita(proyectos) {
     actual = i;
     placas.forEach((c, k) => { c.classList.toggle("de-frente", k === i); c.tabIndex = k === i ? 0 : -1; });
     num.textContent = `${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
-    titulo.textContent = lista[i].title || "";
-    cat.textContent = etiqueta(lista[i].category);
+    titulo.textContent = lista[i] ? lista[i].title || "" : "Todos los proyectos";
+    cat.textContent = lista[i] ? etiqueta(lista[i].category) : `${proyectos.length} publicados`;
   };
 
   const cuadro = () => {
     raf = 0;
-    const meta = scroll + extra;
     const k = quieto.matches ? 1 : arrastra ? 0.35 : 0.1;
     pos += (meta - pos) * k;
     if (Math.abs(meta - pos) < 0.0008) pos = meta;
@@ -119,26 +120,21 @@ export function calecita(proyectos) {
     if (pos !== meta || Math.abs(mx - px) + Math.abs(my - py) > 0.004) pedir();
   };
   const pedir = () => { if (!raf && enPC.matches) raf = requestAnimationFrame(cuadro); };
-  // Cuando para el movimiento, la más cercana termina de ponerse de frente.
-  const encajar = () => { if (!arrastra) { extra = Math.round(scroll + extra) - scroll; pedir(); } };
-  const alParar = () => { clearTimeout(reposo); reposo = setTimeout(encajar, 160); };
-  const ir = (d) => { clearTimeout(reposo); extra = Math.round(scroll + extra) + d - scroll; pedir(); };
+  const ir = (d) => { meta = Math.round(meta) + d; pedir(); };
 
   ant.addEventListener("click", () => ir(-1));
   sig.addEventListener("click", () => ir(1));
-  window.addEventListener("scroll", () => { if (enPC.matches) { leer(); pedir(); alParar(); } }, { passive: true, signal });
-  window.addEventListener("resize", () => { medir(); pedir(); alParar(); }, { passive: true, signal });
+  window.addEventListener("resize", () => { medir(); pedir(); }, { passive: true, signal });
 
   escena.addEventListener("pointerdown", (e) => {
     if (e.button > 0) return;
-    arrastra = true; movio = false; x0 = e.clientX; e0 = extra;
-    clearTimeout(reposo);
+    arrastra = true; movio = false; x0 = e.clientX; m0 = meta;
   });
   window.addEventListener("pointermove", (e) => {
     if (arrastra) {
       const dx = e.clientX - x0;
       if (Math.abs(dx) > 6) { movio = true; escena.classList.add("arrastrando"); }
-      extra = e0 - dx / (placas[0].offsetWidth * 0.75);
+      meta = m0 - dx / (placas[0].offsetWidth * 0.75);
       pedir();
     } else if (!quieto.matches && escena.contains(e.target)) {
       mx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -148,7 +144,7 @@ export function calecita(proyectos) {
   }, { passive: true, signal });
   const soltar = () => {
     if (!arrastra) return;
-    arrastra = false; escena.classList.remove("arrastrando"); encajar();
+    arrastra = false; escena.classList.remove("arrastrando"); ir(0);
   };
   window.addEventListener("pointerup", soltar, { signal });
   window.addEventListener("pointercancel", soltar, { signal });
@@ -156,12 +152,11 @@ export function calecita(proyectos) {
   aro.addEventListener("click", (e) => {
     const c = e.target.closest(".placa");
     if (!c) return;
-    let d = modulo(Number(c.dataset.i) - Math.round(pos));
+    let d = modulo(Number(c.dataset.i) - Math.round(meta));
     if (d > n / 2) d -= n;
     if (movio || d) { e.preventDefault(); if (!movio) ir(d); }
   });
 
   medir();
-  pos = scroll + extra;
   pintar();
 }
