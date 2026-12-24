@@ -17,6 +17,7 @@ import { iniciarArmado } from "./armado.js";
 import { pintarTrabajos } from "./trabajos.js";
 import { calecita } from "./calecita.js";
 import { menu, alVer, cinta, proceso } from "./efectos.js";
+import { fiestas } from "./fiestas.js";
 
 const seguro = (nombre, fn) => {
   try { return fn(); } catch (e) { console.warn(`[v3] ${nombre}:`, e?.message || e); }
@@ -74,6 +75,7 @@ function resenas(lista) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   seguro("menu", menu);
+  seguro("fiestas", fiestas);
   seguro("letras", () => {
     partirLetras();
     animarLetras(document.getElementById("titulo-hero"));

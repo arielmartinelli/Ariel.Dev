@@ -6,6 +6,7 @@
  * quieto en un paso que ya muestra el resultado.
  */
 import { menu } from "./efectos.js";
+import { fiestas } from "./fiestas.js";
 
 const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
 const uno = (raiz, sel) => raiz.querySelector(sel);
@@ -79,7 +80,7 @@ function susurro(raiz) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  [menu,
+  [menu, fiestas,
     () => enviador(uno(document, ".env")),
     () => buscador(uno(document, ".bus")),
     () => susurro(uno(document, ".sus")),

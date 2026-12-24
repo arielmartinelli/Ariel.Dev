@@ -16,6 +16,7 @@ import { getProjects, alCambiarProyectos } from "../projects.js";
 import { tarjeta, inicialSiFalta, etiqueta } from "./trabajos.js";
 import { menu, alVer } from "./efectos.js";
 import { indice } from "./indice.js";
+import { fiestas } from "./fiestas.js";
 
 const seguro = (fn) => { try { fn(); } catch (e) { console.warn("[v3]", e?.message || e); } };
 
@@ -83,6 +84,7 @@ async function proyectos(cont) {
 
 document.addEventListener("DOMContentLoaded", () => {
   seguro(menu);
+  seguro(fiestas);
   seguro(alVer);
   document.querySelectorAll("[data-proyectos]").forEach((c) => proyectos(c));
 });

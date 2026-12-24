@@ -1,0 +1,43 @@
+/* Decoraciones de las fiestas. Las carga js/v3/navidad.js, solo en fecha. */
+
+/* gorrito sobre la A del logo */
+.nav-letra { position: relative; display: inline-block; }
+.nav-gorrito { position: absolute; left: -5px; top: -8px; width: 25px; height: 19px; transform: rotate(-12deg); overflow: visible; pointer-events: none; }
+
+/* guirnalda de luces colgada del encabezado */
+.cabecera > .nav-guirnalda {
+  position: absolute; top: 100%; left: 0; right: 0; height: 180px;
+  overflow: hidden; pointer-events: none;
+  transition: transform .6s var(--ease-out), opacity .35s ease, visibility .6s;
+}
+.cabecera > .nav-guirnalda.guardada { transform: translateY(-40px); opacity: 0; visibility: hidden; }
+.nav-guirnalda svg { display: block; }
+/* la bombita apagada queda tenue; la prendida, con su halo, titila encima */
+.nav-luz { fill: var(--c); }
+.nav-luz > path { opacity: .35; }
+.nav-brillo { animation: nav-luz var(--dur) ease-in-out var(--d) infinite; }
+.nav-bola { animation: nav-bola 5s ease-in-out var(--d) infinite; }
+@keyframes nav-luz { 0%, 40%, 100% { opacity: 1; } 55%, 85% { opacity: 0; } }
+@keyframes nav-bola { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.guardada :is(.nav-brillo, .nav-bola) { animation-play-state: paused; }
+
+/* saludo sobre el título */
+.navidad .hero-titulo { position: relative; }
+.nav-saludo { position: absolute; left: 3px; bottom: calc(100% + 14px); display: flex; align-items: center; gap: 10px; color: #b3302b; font-size: 14px; line-height: 1; font-weight: 500; white-space: nowrap; }
+.nav-saludo i { width: 9px; height: 9px; border-radius: 50%; background: #f0b429; box-shadow: 13px 0 #2f8a5b; margin-right: 13px; }
+@media (max-height: 700px) { .nav-saludo { display: none; } }
+
+/* separadores de la cinta: copos de colores */
+.navidad .cinta-item::after { content: "\2744\FE0E"; }
+.navidad .cinta-item:nth-child(3n+1)::after { color: #d6403a; }
+.navidad .cinta-item:nth-child(3n+2)::after { color: #2f8a5b; }
+
+/* nieve: cada copo es una columna del alto de la caja que baja entera */
+.con-nieve { position: relative; isolation: isolate; }
+@media (max-width: 860px) { .hero.con-nieve { position: sticky; } }
+.nav-nieve { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nav-nieve i { position: absolute; top: 0; height: 100%; width: var(--t); opacity: var(--o); animation: nav-nieve var(--dur) linear var(--d) infinite; }
+.nav-nieve i::before { content: ""; display: block; width: var(--t); height: var(--t); border-radius: 50%; background: #fff; }
+.hero .nav-nieve i::before { box-shadow: 0 0 0 1px rgba(99, 102, 241, .22), 0 2px 6px rgba(14, 14, 12, .16); }
+.nav-nieve.quieta i { animation-play-state: paused; }
+@keyframes nav-nieve { from { transform: translate3d(0, -4%, 0); } to { transform: translate3d(var(--x), 101%, 0); } }
