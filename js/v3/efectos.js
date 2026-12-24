@@ -121,19 +121,28 @@ export function proceso() {
 }
 
 /** Servicios (con mouse): copia de cada fila en negativo, que se destapa con
-    un círculo desde el punto por donde entró el mouse (ver .servicio-tinta). */
+    un círculo desde el punto por donde entró el mouse (ver .servicio-tinta).
+    La copia se crea recién la primera vez que entra el mouse: así Google no
+    lee los textos dos veces. */
 export function servicios() {
   if (!window.matchMedia("(hover: hover)").matches) return;
   document.querySelectorAll(".servicio").forEach((fila) => {
-    const tinta = document.createElement("span");
-    tinta.className = "servicio-tinta";
-    tinta.setAttribute("aria-hidden", "true");
-    tinta.innerHTML = fila.innerHTML;
-    fila.append(tinta);
+    let tinta;
     fila.addEventListener("pointerenter", (e) => {
+      if (!tinta) {
+        tinta = document.createElement("span");
+        tinta.className = "servicio-tinta";
+        tinta.setAttribute("aria-hidden", "true");
+        tinta.innerHTML = fila.innerHTML;
+        fila.append(tinta);
+      }
       const r = tinta.getBoundingClientRect();
       tinta.style.setProperty("--mx", `${e.clientX - r.left}px`);
       tinta.style.setProperty("--my", `${e.clientY - r.top}px`);
+      // Recién creada, primero tiene que existir cerrada para poder abrirse.
+      getComputedStyle(tinta).clipPath;
+      fila.classList.add("abierta");
     });
+    fila.addEventListener("pointerleave", () => fila.classList.remove("abierta"));
   });
 }

@@ -606,6 +606,8 @@ ul, ol { list-style: none; }
 .servicio-flecha { width: 34px; height: 34px; transition: transform .6s var(--ease), color .3s; }
 .servicio .mono { color: var(--senal); }
 .servicio-nombre { white-space: nowrap; }
+.servicios-mas { position: relative; margin-top: 28px; color: #3d3b35; font-size: 17px; }
+.servicios-mas a { color: var(--senal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 /* entrada al bajar: cada fila entra de a una y sus partes en cascada */
 .al-ver-servicio > * { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .9s var(--ease-out); }
 .al-ver-servicio::after {
@@ -619,7 +621,7 @@ ul, ol { list-style: none; }
 .al-ver-servicio.visto > :nth-child(3) { transition-delay: .18s; }
 .al-ver-servicio.visto > :nth-child(4) { transition-delay: .28s; }
 @media (hover: hover) {
-  .servicio:hover > .servicio-tinta { --radio-tinta: 145%; transition-duration: 1.1s; }
+  .servicio.abierta > .servicio-tinta { --radio-tinta: 145%; transition-duration: 1.1s; }
   /* el nombre y la flecha se corren apenas. Usan translate (no transform) y
      su propia transición, así no heredan la demora de la entrada */
   .servicio.al-ver-servicio.visto > .servicio-nombre { transition: opacity .7s ease .08s, transform .9s var(--ease-out) .08s, translate .5s var(--ease); }
@@ -627,9 +629,9 @@ ul, ol { list-style: none; }
   .servicio-tinta > :is(.mono, .servicio-nombre, .servicio-flecha) { transition: translate .5s var(--ease); }
   .servicio.al-ver-servicio.visto > .mono { transition: opacity .7s ease, transform .9s var(--ease-out), translate .5s var(--ease); }
   /* número y flecha entran un poco, para no quedar contra el borde negro */
-  .servicio:hover .mono { translate: 24px 0; }
-  .servicio:hover .servicio-nombre { translate: 12px 0; }
-  .servicio:hover .servicio-flecha { translate: -24px 0; }
+  .servicio.abierta .mono { translate: 24px 0; }
+  .servicio.abierta .servicio-nombre { translate: 12px 0; }
+  .servicio.abierta .servicio-flecha { translate: -24px 0; }
 }
 
 /* ==========================================================================

@@ -24,6 +24,7 @@
 /* saludo sobre el título */
 .navidad .hero-titulo { position: relative; }
 .nav-saludo { position: absolute; left: 3px; bottom: calc(100% + 14px); display: flex; align-items: center; gap: 10px; color: #b3302b; font-size: 14px; line-height: 1; font-weight: 500; white-space: nowrap; }
+.nav-saludo::after { content: attr(data-texto); }
 .nav-saludo i { width: 9px; height: 9px; border-radius: 50%; background: #f0b429; box-shadow: 13px 0 #2f8a5b; margin-right: 13px; }
 @media (max-height: 700px) { .nav-saludo { display: none; } }
 

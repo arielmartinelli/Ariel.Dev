@@ -89,9 +89,9 @@ function saludo() {
   const [anio, mes, dia] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Cordoba" })
     .format(new Date()).split("-").map(Number);
   const texto = mes === 1 ? `Feliz ${anio}` : dia <= 25 ? "Feliz Navidad" : "Felices fiestas";
-  // Va flotando sobre el título, así no mueve nada de lugar; fuera del
-  // encabezado para el lector de pantalla y para Google.
-  titulo.insertAdjacentHTML("afterbegin", `<span class="nav-saludo mono" aria-hidden="true"><i></i>${texto}</span>`);
+  // Va flotando sobre el título, así no mueve nada de lugar; el texto
+  // lo pone el CSS, para que Google no lo lea como parte del título.
+  titulo.insertAdjacentHTML("afterbegin", `<span class="nav-saludo mono" aria-hidden="true" data-texto="${texto}"><i></i></span>`);
 }
 
 function nieve(donde, cantidad) {
