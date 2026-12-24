@@ -119,3 +119,21 @@ export function proceso() {
   window.addEventListener("resize", pedir, { passive: true });
   medir();
 }
+
+/** Servicios (con mouse): copia de cada fila en negativo, que se destapa con
+    un círculo desde el punto por donde entró el mouse (ver .servicio-tinta). */
+export function servicios() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll(".servicio").forEach((fila) => {
+    const tinta = document.createElement("span");
+    tinta.className = "servicio-tinta";
+    tinta.setAttribute("aria-hidden", "true");
+    tinta.innerHTML = fila.innerHTML;
+    fila.append(tinta);
+    fila.addEventListener("pointerenter", (e) => {
+      const r = tinta.getBoundingClientRect();
+      tinta.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      tinta.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+}

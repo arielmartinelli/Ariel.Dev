@@ -16,7 +16,7 @@ import { partirLetras, animarLetras } from "./tipografia.js";
 import { iniciarArmado } from "./armado.js";
 import { pintarTrabajos } from "./trabajos.js";
 import { calecita } from "./calecita.js";
-import { menu, alVer, cinta, proceso } from "./efectos.js";
+import { menu, alVer, cinta, proceso, servicios } from "./efectos.js";
 import { fiestas } from "./fiestas.js";
 
 const seguro = (nombre, fn) => {
@@ -87,6 +87,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   seguro("armado", iniciarArmado);
   seguro("alVer", alVer);
   seguro("proceso", proceso);
+  seguro("servicios", servicios);
   seguro("comparativa", () => montarComparativa(document.getElementById("comparativa")));
 
   // Entrada del hero: cuando la tipografía ya cargó, para que no salte.
